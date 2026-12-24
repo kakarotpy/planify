@@ -187,3 +187,29 @@ test("compatibility matrix", () => {
   // every chooser format is covered
   for (const f of P.FORMATS) assert.ok(P.COMPAT[f], f);
 });
+
+test("JSON: tolerant parsing (BOM, NDJSON, comments, trailing commas)", () => {
+  assert.deepEqual(P.parseJSONValue('{"a":1}'), {a: 1});
+  assert.deepEqual(P.parseJSONValue('\ufeff{"a":[1,2]}'), {a: [1, 2]});
+  assert.deepEqual(P.parseJSONValue('{"a":1}\n{"a":2}\n{"a":3}'),
+    [{a: 1}, {a: 2}, {a: 3}]);
+  assert.deepEqual(P.parseJSONValue('[1,2]\n[3]'), [[1, 2], [3]]);
+  assert.deepEqual(P.parseJSONValue('{\n// note\n"a":1,\n"b":[1,2,],\n}'),
+    {a: 1, b: [1, 2]});
+  assert.equal(P.parseJSONValue('42'), 42);
+  assert.deepEqual(P.parseJSONValue('[]'), []);
+  assert.throws(() => P.parseJSONValue('not json at all'));
+  assert.throws(() => P.parseJSONValue(''));
+  // sample file parses and yields a table-ready array
+  const v = P.parseJSONValue(sample("api-response.json"));
+  assert.equal(v.products.length, 4);
+  // detection: extensions and NDJSON content
+  assert.equal(P.detectFormat("a.json", ""), "json");
+  assert.equal(P.detectFormat("a.jsonl", ""), "json");
+  assert.equal(P.detectFormat("a.ndjson", ""), "json");
+  assert.equal(P.detectFormat("paste.txt", '{"a":1}\n{"a":2}'), "json");
+  // stats stay correct on deep structures (iterative walk)
+  let deep = {v: 1};
+  for (let i = 0; i < 500; i++) deep = {child: deep};
+  assert.equal(P.jsonStats(deep).depth, 502);
+});

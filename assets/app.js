@@ -56,7 +56,7 @@ en:{
   min:"Min", max:"Max", avg:"Average", sum:"Sum", distinct:"Distinct", type:"Type",
   erDiagram:"Entity diagram", schemaTables:"Tables & columns",
   dragHint:"Drag tables to arrange · scroll to zoom · drag background to pan",
-  jsonTree:"Structure tree", expandAll:"Expand all", collapseAll:"Collapse all",
+  jsonTree:"Structure tree", treeCapped:"Large file — the tree shows the first 3,000 nodes. The table and summary cover everything.", expandAll:"Expand all", collapseAll:"Collapse all",
   arrayTable:"Array as table", repeatedTable:"Repeated items as table",
   extractedTables:"Extracted tables",
   outline:"Outline", preview:"Preview", summary:"Summary",
@@ -135,7 +135,7 @@ ar:{
   min:"الأدنى", max:"الأعلى", avg:"المتوسط", sum:"المجموع", distinct:"المميزة", type:"النوع",
   erDiagram:"مخطط الكيانات", schemaTables:"الجداول والأعمدة",
   dragHint:"اسحب الجداول لترتيبها · عجلة الفأرة للتقريب · اسحب الخلفية للتحريك",
-  jsonTree:"شجرة البنية", expandAll:"توسيع الكل", collapseAll:"طي الكل",
+  jsonTree:"شجرة البنية", treeCapped:"ملف كبير — تعرض الشجرة أول 3000 عقدة، والجدول والملخص يغطيان الكل.", expandAll:"توسيع الكل", collapseAll:"طي الكل",
   arrayTable:"المصفوفة كجدول", repeatedTable:"العناصر المتكررة كجدول",
   extractedTables:"الجداول المستخرجة",
   outline:"المخطط العام", preview:"معاينة", summary:"الملخص",
@@ -527,12 +527,36 @@ function parseSQL(text){
 
 function jsonStats(value){
   let nodes=0, keys=0, arrays=0, depth=0;
-  (function walk(v,d){
+  const stack = [[value,1]];
+  while (stack.length){
+    const [v,d] = stack.pop();
     nodes++; depth=Math.max(depth,d);
-    if (Array.isArray(v)){ arrays++; v.forEach(x=>walk(x,d+1)); }
-    else if (v && typeof v==="object"){ keys+=Object.keys(v).length; Object.values(v).forEach(x=>walk(x,d+1)); }
-  })(value,1);
+    if (Array.isArray(v)){ arrays++; for (const x of v) stack.push([x,d+1]); }
+    else if (v && typeof v==="object"){ const ks=Object.keys(v); keys+=ks.length; for (const k of ks) stack.push([v[k],d+1]); }
+  }
   return {nodes, keys, arrays, depth};
+}
+
+/* Tolerant JSON: plain JSON, BOM, NDJSON/JSONL (one value per line),
+   and JSONC-style comments / trailing commas. Throws if none fit. */
+function parseJSONValue(text){
+  const s = String(text).replace(/^\uFEFF/, "").trim();
+  if (!s) throw new Error("empty json");
+  try{ return JSON.parse(s); }catch{}
+  const lines = s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  if (lines.length > 1){
+    const values = [];
+    let ok = true;
+    for (const line of lines){
+      try{ values.push(JSON.parse(line)); }catch{ ok = false; break; }
+    }
+    if (ok) return values;
+  }
+  const noComments = s
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|[^:])\/\/[^\n]*/g, "$1")
+    .replace(/,\s*([}\]])/g, "$1");
+  return JSON.parse(noComments);
 }
 
 /* ---- XML: small pure parser (elements / attributes / text, no eval) ---- */
@@ -992,7 +1016,7 @@ function sniffFormat(text){
       (/<\/(div|table|body|head|p|span|a)>/i.test(s) && /<(div|table|body|head|p|span|a)[\s>]/i.test(s))) return "html";
   if (/^<[\w:.-]+(\s[^>]*)?>/.test(s) && /<\/[\w:.-]+>\s*$/.test(s)) return "xml";
   if (/CREATE\s+TABLE/i.test(s)) return "sql";
-  if (/^[\[{]/.test(s)){ try{ JSON.parse(s); return "json"; }catch{} }
+  if (/^[\[{]/.test(s)){ try{ parseJSONValue(s); return "json"; }catch{} }
   const lines = s.split("\n").filter(l=>l.trim());
   const logHits = lines.filter(l=>{ const p = parseLogLine(l); return p && p.level; }).length;
   if (logHits >= 3 && logHits / lines.length >= .5) return "log";
@@ -1014,7 +1038,7 @@ function detectFormat(name, text){
   const ext = (name.split(".").pop() || "").toLowerCase();
   const byExt = {
     xlsx:"xlsx", xls:"xlsx", csv:"csv", tsv:"csv", sql:"sql", json:"json",
-    xml:"xml", yaml:"yaml", yml:"yaml", md:"markdown", markdown:"markdown",
+    xml:"xml", yaml:"yaml", yml:"yaml", jsonl:"json", ndjson:"json", jsonc:"json", md:"markdown", markdown:"markdown",
     html:"html", htm:"html", log:"log", ini:"ini", env:"ini", conf:"ini",
     cfg:"ini", properties:"ini", pdf:"pdf",
   };
@@ -1022,7 +1046,7 @@ function detectFormat(name, text){
   return sniffFormat(text || "");
 }
 if (typeof module !== "undefined") module.exports = {
-  parseDelimited, detectDelimiter, rowsToTable, columnType, parseSQL, jsonStats,
+  parseDelimited, detectDelimiter, rowsToTable, columnType, parseSQL, jsonStats, parseJSONValue,
   parseXML, xmlStats, xmlToValue, xmlRepeatedTable,
   parseYAML, parseMarkdown, parseHTML, parseLog, parseLogLine,
   parseINI, isSecretKey, maskValue, pdfAnalyze,
@@ -1483,8 +1507,10 @@ function renderSQL(name, tables){
 }
 
 /* ================= tree (JSON / XML / YAML) ================= */
+let treeBudget = 0;
 function treeHTML(value, key){
   const label = key !== undefined ? `<span class="key">${esc(key)}</span>: ` : "";
+  if (++treeBudget > 3000) return `<li>${label}<span class="meta">…</span></li>`;
   if (Array.isArray(value)){
     if (!value.length) return `<li>${label}<span class="meta">[]</span></li>`;
     return `<li><button class="tree-toggle" type="button" aria-expanded="true">−</button>${label}<span class="meta">[${value.length}]</span>
@@ -1502,8 +1528,11 @@ function treeHTML(value, key){
   return `<li>${label}<span class="null-v">null</span></li>`;
 }
 function makeTreePanel(value, rootKey){
+  treeBudget = 0;
+  const tree = treeHTML(value, rootKey);
+  const capped = treeBudget > 3000;
   const panel = makePanel("diagram", t("jsonTree"),
-    `<div class="panel-body"><div class="tree" dir="ltr"><ul>${treeHTML(value, rootKey)}</ul></div></div>`,
+    `<div class="panel-body"><div class="tree" dir="ltr"><ul>${tree}</ul></div>${capped ? `<p class="notice">${esc(t("treeCapped"))}</p>` : ""}</div>`,
     `<div class="toolbar">
       <button class="btn btn-small" data-act="expand" type="button">${esc(t("expandAll"))}</button>
       <button class="btn btn-small" data-act="collapse" type="button">${esc(t("collapseAll"))}</button>
@@ -1846,7 +1875,7 @@ function renderResult(current, pushRecent = true){
       if (!tables.length) throw new Error("no tables");
       renderSQL(name, tables);
     } else if (format === "json"){
-      renderJSON(name, JSON.parse(text));
+      renderJSON(name, parseJSONValue(text));
     } else if (format === "xml"){
       renderXML(name, parseXML(text));
     } else if (format === "yaml"){
@@ -1866,6 +1895,13 @@ function renderResult(current, pushRecent = true){
       renderText(name, text, format === "text" ? t("unknownNote") : null);
     }
   }catch(e){
+    // Wrong From choice or mislabelled extension: retry once with the
+    // format the content actually looks like, instead of a dead summary.
+    const detected = text ? sniffFormat(text) : "text";
+    if (!current.retried && detected !== format && detected !== "text"){
+      renderResult({...current, format:detected, retried:true}, pushRecent);
+      return;
+    }
     if (format === "pdf") toast(t("pdfError"));
     renderText(name, text || "", t("parseError"));
   }

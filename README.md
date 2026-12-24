@@ -76,7 +76,7 @@ Parser unit tests run with `node --test tests/parsers.test.js`.
 | `.csv`, `.tsv` (`,` `;` tab `\|` auto-detected) | Table, types, summaries, chart |
 | `.xlsx`, `.xls` (first sheet) | Table, types, summaries, chart |
 | `.sql` (`CREATE TABLE` DDL) | ER diagram, schema cards, Mermaid/SVG/PNG export |
-| `.json` | Collapsible tree, stats, array-as-table, Mermaid/Markdown export |
+| `.json` `.jsonl` `.ndjson` | Collapsible tree, stats, array-as-table, Mermaid/Markdown export. NDJSON, BOM, comments and trailing commas are accepted |
 | `.xml` | Collapsible tree (elements, attributes, text), repeated-element table, stats |
 | `.yaml`, `.yml` | Collapsible tree, stats, array-as-table (safe subset parser) |
 | `.md`, `.markdown` | Headings outline, pipe tables, link/image/code stats |

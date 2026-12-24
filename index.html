@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/styles.css?v=3">
 </head>
 <body>
 <header class="topbar">
@@ -66,7 +66,7 @@
         <button class="btn btn-primary" id="browseBtn" type="button" data-i18n="browse">Browse files</button>
         <button class="btn" id="pasteBtn" type="button" data-i18n="paste">Paste text</button>
       </div>
-      <input type="file" id="fileInput" hidden accept=".csv,.tsv,.xlsx,.xls,.sql,.json,.xml,.yaml,.yml,.md,.markdown,.html,.htm,.log,.ini,.env,.conf,.cfg,.properties,.pdf,.txt">
+      <input type="file" id="fileInput" hidden>
     </div>
 
     <div class="samples">
@@ -146,6 +146,6 @@
 <div class="drop-overlay" id="dropOverlay" hidden><p data-i18n="dropOverlay">Release to planify</p></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=3"></script>
 </body>
 </html>
