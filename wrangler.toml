@@ -1,0 +1,8 @@
+name = "planify"
+compatibility_date = "2025-06-01"
+routes = [
+  { pattern = "planify.kakarot.cc.cd", custom_domain = true },
+]
+
+[assets]
+directory = "."

@@ -1,0 +1,12 @@
+{
+  "store": { "name": "Northwind Outfitters", "currency": "USD", "open": true },
+  "generated_at": "2026-12-24T09:30:00Z",
+  "products": [
+    { "id": 1, "name": "Atlas Backpack", "price": 89, "tags": ["outdoor", "travel"], "stock": { "warehouse": 140, "stores": 32 } },
+    { "id": 2, "name": "Trail Shoes", "price": 129, "tags": ["outdoor", "running"], "stock": { "warehouse": 86, "stores": 21 } },
+    { "id": 3, "name": "Desk Lamp", "price": 45, "tags": ["home"], "stock": { "warehouse": 210, "stores": 54 } },
+    { "id": 4, "name": "Ergo Chair", "price": 249, "tags": ["home", "office"], "stock": { "warehouse": 37, "stores": 9 } }
+  ],
+  "summary": { "total_products": 4, "average_price": 128, "best_seller": "Trail Shoes" },
+  "shipping": { "free_over": 75, "regions": ["NA", "EU", "MENA"], "express": true }
+}

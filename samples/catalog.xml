@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<catalog store="Northwind Outfitters" currency="USD">
+  <product id="1" category="Outdoor">
+    <name>Atlas Backpack</name>
+    <price>89</price>
+    <stock>172</stock>
+  </product>
+  <product id="2" category="Outdoor">
+    <name>Trail Shoes</name>
+    <price>129</price>
+    <stock>107</stock>
+  </product>
+  <product id="3" category="Home">
+    <name>Desk Lamp</name>
+    <price>45</price>
+    <stock>264</stock>
+  </product>
+  <product id="4" category="Home">
+    <name>Ergo Chair</name>
+    <price>249</price>
+    <stock>46</stock>
+  </product>
+  <shipping free_over="75" express="true"/>
+</catalog>

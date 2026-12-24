@@ -1,0 +1,14 @@
+2026-12-24 08:00:01 INFO  server started on port 8080
+2026-12-24 08:00:03 INFO  connected to database (pool 2-20)
+2026-12-24 08:01:12 DEBUG cache warmed: 412 entries
+2026-12-24 08:03:45 INFO  GET /products 200 38ms
+2026-12-24 08:04:02 INFO  GET /products/2 200 21ms
+2026-12-24 08:05:19 WARN  slow query on orders (812ms)
+2026-12-24 08:06:40 INFO  POST /cart 201 64ms
+2026-12-24 08:07:55 ERROR payment gateway timeout after 5000ms
+2026-12-24 08:07:56 WARN  retrying payment (attempt 2)
+2026-12-24 08:07:58 INFO  payment completed for order 1042
+2026-12-24 08:09:31 DEBUG session cleanup removed 17 sessions
+2026-12-24 08:11:04 ERROR failed to send receipt email: SMTP refused
+2026-12-24 08:12:47 INFO  GET /health 200 2ms
+2026-12-24 08:15:20 WARN  disk usage at 81% on /var/log

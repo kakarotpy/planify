@@ -1,0 +1,9 @@
+docs/
+README.md
+CONTRIBUTING.md
+LICENSE
+.gitignore
+wrangler.toml
+.assetsignore
+.wrangler/
+tests/

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planify — any file, turned into a plan</title>
+<meta name="description" content="Drop any file — CSV, Excel, SQL, JSON, XML, YAML, Markdown, HTML, logs, INI, PDF — and Planify turns it into diagrams, tables, charts and outlines. Everything runs in your browser; your files never leave your device.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e3a5d'/%3E%3Cpath d='M8 24V8h7a6 6 0 0 1 0 12H8' fill='none' stroke='%23f5b942' stroke-width='3.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#" id="brandHome" aria-label="Planify">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6"/><path d="M8 24V8h7a6 6 0 0 1 0 12H8" fill="none"/></svg>
+    <span class="brand-name">Planify</span>
+    <span class="brand-tag" data-i18n="brandTag">any file → plan</span>
+  </a>
+  <div class="topbar-actions">
+    <span class="privacy-pill" data-i18n="privacyPill" title="">100% local — files never leave your device</span>
+    <button class="icon-btn" id="langToggle" type="button" aria-label="Switch language">العربية</button>
+    <button class="icon-btn" id="themeToggle" type="button" aria-label="Switch theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.2A8.5 8.5 0 1 1 10.8 4a7 7 0 0 0 9.2 9.2Z"/></svg>
+    </button>
+    <a class="icon-btn gh" href="https://github.com/kakarotpy/planify" target="_blank" rel="noopener" aria-label="GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.1-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.1.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85V21c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+    </a>
+  </div>
+</header>
+
+<main>
+  <!-- ======= Landing / drop zone ======= -->
+  <section id="landing">
+    <div class="hero">
+      <p class="hero-kicker mono" data-i18n="heroKicker">CSV · EXCEL · SQL · JSON · XML · YAML · MARKDOWN · HTML · LOG · INI · PDF</p>
+      <h1 data-i18n-html="heroTitle">Drop a file.<br>Get the <em>plan</em>.</h1>
+      <p class="hero-sub" data-i18n="heroSub">Planify reads messy files and redraws them as clean tables, entity diagrams, trees and charts — instantly, in your browser. Nothing is uploaded, ever.</p>
+    </div>
+
+    <div class="chooser" role="group" aria-label="Choose the input format and the view you want first">
+      <div class="chooser-field">
+        <label class="mono" for="fromSel" data-i18n="fromLabel">FROM</label>
+        <select id="fromSel"></select>
+      </div>
+      <div class="chooser-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 12h15m0 0-6-6m6 6-6 6"/></svg>
+      </div>
+      <div class="chooser-field">
+        <label class="mono" for="toSel" data-i18n="toLabel">TO</label>
+        <select id="toSel"></select>
+      </div>
+      <p class="chooser-hint" id="chooserHint" role="status"></p>
+    </div>
+
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-describedby="dropHint">
+      <svg class="dz-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="6" y="10" width="52" height="44" rx="4"/>
+        <path d="M6 22h52M20 22v32M38 22v32"/>
+        <path class="dz-arrow" d="M32 44V30m0 0-6 6m6-6 6 6"/>
+      </svg>
+      <p class="dz-title" data-i18n="dropTitle">Drag &amp; drop your file anywhere</p>
+      <p class="dz-hint" id="dropHint" data-i18n="dropHint">or</p>
+      <div class="dz-actions">
+        <button class="btn btn-primary" id="browseBtn" type="button" data-i18n="browse">Browse files</button>
+        <button class="btn" id="pasteBtn" type="button" data-i18n="paste">Paste text</button>
+      </div>
+      <input type="file" id="fileInput" hidden accept=".csv,.tsv,.xlsx,.xls,.sql,.json,.xml,.yaml,.yml,.md,.markdown,.html,.htm,.log,.ini,.env,.conf,.cfg,.properties,.pdf,.txt">
+    </div>
+
+    <div class="samples">
+      <p class="samples-label mono" data-i18n="samplesLabel">NO FILE HANDY? TRY A SAMPLE</p>
+      <div class="sample-row" id="sampleRow"></div>
+    </div>
+
+    <div class="recent" id="recentWrap" hidden>
+      <p class="samples-label mono" data-i18n="recentLabel">RECENT</p>
+      <div class="sample-row" id="recentRow"></div>
+    </div>
+
+    <div class="format-strip" aria-label="Supported formats">
+      <article>
+        <h2><span class="fmt-tag mono">CSV / XLSX</span></h2>
+        <p data-i18n="fmtCsv">Sortable table, column types, numeric summaries and an instant chart.</p>
+      </article>
+      <article>
+        <h2><span class="fmt-tag mono">SQL</span></h2>
+        <p data-i18n="fmtSql">CREATE TABLE statements become a draggable entity-relationship diagram.</p>
+      </article>
+      <article>
+        <h2><span class="fmt-tag mono">JSON · XML · YAML</span></h2>
+        <p data-i18n="fmtTree">Nested data becomes a collapsible tree, with tables for repeated items.</p>
+      </article>
+      <article>
+        <h2><span class="fmt-tag mono">MD · HTML · PDF</span></h2>
+        <p data-i18n="fmtDocs">Headings outline, extracted tables, links and document stats.</p>
+      </article>
+      <article>
+        <h2><span class="fmt-tag mono">LOG</span></h2>
+        <p data-i18n="fmtLog">Timestamped entries as a table, level counts as a chart, errors highlighted.</p>
+      </article>
+      <article>
+        <h2><span class="fmt-tag mono">INI / ENV</span></h2>
+        <p data-i18n="fmtIni">Sections and keys as a table — secret-looking values stay masked.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ======= Result ======= -->
+  <section id="result" hidden>
+    <div class="result-head">
+      <button class="btn btn-ghost" id="backBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></svg>
+        <span data-i18n="newFile">New file</span>
+      </button>
+      <div class="file-meta">
+        <h2 id="fileName" dir="auto">file</h2>
+        <p class="mono" id="fileMeta"></p>
+      </div>
+      <div class="export-bar" id="exportBar"></div>
+    </div>
+    <div class="stat-row" id="statRow"></div>
+    <div id="resultBody"></div>
+  </section>
+</main>
+
+<footer>
+  <p><strong>Planify</strong> · <span data-i18n="footerNote">Runs entirely in your browser. Your files are never uploaded.</span></p>
+  <p class="mono" data-i18n="footerLicense">Free for personal &amp; noncommercial use · PolyForm Noncommercial 1.0.0</p>
+</footer>
+
+<!-- Paste dialog -->
+<dialog id="pasteDialog">
+  <form method="dialog" class="paste-form">
+    <h2 data-i18n="pasteTitle">Paste your content</h2>
+    <p data-i18n="pasteHint">CSV, SQL, JSON, XML, YAML, Markdown, HTML, logs, config or plain text — Planify detects the format.</p>
+    <textarea id="pasteArea" rows="12" spellcheck="false" placeholder="id,name,price&#10;1,Widget,9.99"></textarea>
+    <div class="paste-actions">
+      <button class="btn" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="pasteGo" value="go" data-i18n="convert">Convert</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="drop-overlay" id="dropOverlay" hidden><p data-i18n="dropOverlay">Release to planify</p></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/app.js"></script>
+</body>
+</html>
