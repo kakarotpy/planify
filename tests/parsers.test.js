@@ -213,3 +213,103 @@ test("JSON: tolerant parsing (BOM, NDJSON, comments, trailing commas)", () => {
   for (let i = 0; i < 500; i++) deep = {child: deep};
   assert.equal(P.jsonStats(deep).depth, 502);
 });
+
+test("editing: typed values and path operations", () => {
+  assert.equal(P.parseTypedValue("42", "auto"), 42);
+  assert.equal(P.parseTypedValue("true", "auto"), true);
+  assert.equal(P.parseTypedValue("null", "auto"), null);
+  assert.equal(P.parseTypedValue("hello", "auto"), "hello");
+  assert.equal(P.parseTypedValue("42", "string"), "42");
+  assert.deepEqual(P.parseTypedValue('{"a":1}', "auto"), {a: 1});
+  assert.throws(() => P.parseTypedValue("abc", "number"));
+  assert.throws(() => P.parseTypedValue("maybe", "bool"));
+
+  const value = {store: {name: "Old", open: true}, items: [1, 2, 3]};
+  P.setAtPath(value, ["store", "name"], "New");
+  assert.equal(value.store.name, "New");
+  P.renameKeyAtPath(value, ["store", "open"], "is_open");
+  assert.deepEqual(Object.keys(value.store), ["name", "is_open"]); // order kept
+  assert.throws(() => P.renameKeyAtPath(value, ["store", "name"], "is_open"));
+  P.deleteAtPath(value, ["items", 1]);
+  assert.deepEqual(value.items, [1, 3]);
+  assert.equal(P.setAtPath(value, [], 7), 7);
+});
+
+test("editing: serializers round-trip through the parsers", () => {
+  // CSV
+  const csv = P.serializeCSV(["name", "note"], [{name: "A, B", note: 'say "hi"'}]);
+  assert.deepEqual(P.rowsToTable(P.parseDelimited(csv, ",")).records,
+    [{name: "A, B", note: 'say "hi"'}]);
+
+  // JSON
+  const jsonValue = {a: [1, true, null], b: {c: "x"}};
+  assert.deepEqual(P.parseJSONValue(P.serializeJSON(jsonValue)), jsonValue);
+
+  // YAML (sample config, edited)
+  const yamlValue = P.parseYAML(sample("config.yaml"));
+  yamlValue.server.port = 9090;
+  yamlValue.features.push({name: "new-flag", enabled: true});
+  yamlValue.regions.push("APAC");
+  assert.deepEqual(P.parseYAML(P.serializeYAML(yamlValue)), yamlValue);
+
+  // XML (sample catalog, edited)
+  const root = P.parseXML(sample("catalog.xml"));
+  root.attrs.store = "Edited & Co";
+  root.children[0].children[1].text = "99";
+  root.children.push({tag: "product", attrs: {id: "5"}, children: [
+    {tag: "name", attrs: {}, children: [], text: "New <Thing>"}], text: ""});
+  const reparsed = P.parseXML(P.serializeXML(root));
+  assert.equal(reparsed.attrs.store, "Edited & Co");
+  assert.equal(reparsed.children[0].children[1].text, "99");
+  assert.equal(reparsed.children.at(-1).children[0].text, "New <Thing>");
+
+  // SQL (sample shop, edited)
+  const tables = P.parseSQL(sample("shop.sql"));
+  tables[0].name = "clients";
+  for (const tb of tables) for (const fk of tb.fks)
+    if (fk.refTable === "customers") fk.refTable = "clients";
+  tables[2].columns.push({name: "sku", type: "VARCHAR(40)", pk: false, fk: false, notNull: false});
+  const sqlAgain = P.parseSQL(P.serializeSQL(tables));
+  assert.equal(sqlAgain[0].name, "clients");
+  assert.ok(sqlAgain.some(tb => tb.fks.some(f => f.refTable === "clients")));
+  assert.ok(sqlAgain[2].columns.some(c => c.name === "sku" && c.type === "VARCHAR(40)"));
+  assert.ok(sqlAgain[2].fks.some(f => f.column === "category_id"));
+
+  // INI (edited, secrets preserved in the file the user downloads)
+  const ini = P.parseINI(sample("settings.ini"));
+  ini.entries.find(e => e.key === "port" && e.section === "server").value = "9090";
+  ini.entries.push({section: "mail", key: "retries", value: "3", masked: false});
+  const iniAgain = P.parseINI(P.serializeINI(ini.entries));
+  assert.equal(iniAgain.entries.length, ini.entries.length);
+  assert.equal(iniAgain.entries.find(e => e.key === "port" && e.section === "server").value, "9090");
+  assert.equal(iniAgain.entries.find(e => e.key === "password").value, "PLACEHOLDER-change-me");
+
+  // Log (edited)
+  const log = P.parseLog(sample("app.log"));
+  log.entries[7].level = "WARN";
+  log.entries.push({time: "2026-12-24 08:20:00", level: "INFO", message: "recovered"});
+  const logAgain = P.parseLog(P.serializeLog(log.entries));
+  assert.equal(logAgain.entries.length, log.entries.length);
+  assert.equal(logAgain.entries[7].level, "WARN");
+  assert.equal(logAgain.entries.at(-1).message, "recovered");
+});
+
+test("editing: HTML table surgery on the source", () => {
+  const html = sample("page.html");
+  let out = P.htmlEditTable(html, 0, {type: "cell", row: 0, col: 2, value: "49"});
+  assert.match(out, /<td>49<\/td>/);
+  out = P.htmlEditTable(out, 0, {type: "header", col: 0, value: "Item"});
+  assert.match(out, /<th>Item<\/th>/);
+  out = P.htmlEditTable(out, 0, {type: "addRow"});
+  assert.equal(P.parseHTML(out).tables[0].records.length, 4);
+  out = P.htmlEditTable(out, 0, {type: "deleteRow", row: 3});
+  assert.equal(P.parseHTML(out).tables[0].records.length, 3);
+  out = P.htmlEditTable(out, 0, {type: "addColumn", name: "Stock"});
+  assert.deepEqual(P.parseHTML(out).tables[0].headers, ["Item", "Was", "Now", "Stock"]);
+  out = P.htmlEditTable(out, 0, {type: "deleteColumn", col: 3});
+  assert.deepEqual(P.parseHTML(out).tables[0].headers, ["Item", "Was", "Now"]);
+  // values are escaped, never injected as markup
+  out = P.htmlEditTable(html, 0, {type: "cell", row: 0, col: 0, value: "<script>x</script>"});
+  assert.ok(!out.includes("<script>x</script>"));
+  assert.match(out, /&lt;script&gt;/);
+});

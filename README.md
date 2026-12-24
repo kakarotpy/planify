@@ -37,7 +37,17 @@ there is no server. Close the tab and the data is gone.
   a level-count chart, and error/warning totals.
 - **INI / ENV / config** → sections and keys as a table. Values whose keys
   look like secrets (`password`, `token`, `api_key`, …) are masked in the
-  interface and in every export.
+  interface and in summary exports; downloading your edited config file
+  keeps the real values, since it is your file coming back to you.
+- **Edit in the preview**: every view is editable in place — table cells,
+  rows and columns; JSON/YAML tree values and keys with type checking;
+  XML elements, attributes and text; SQL table/column names and types;
+  log and config entries; and a live source editor for Markdown, HTML and
+  plain text. Stats, charts and exports update as you edit, with undo
+  (Ctrl+Z), reset to the original, a dirty indicator, and **Download
+  edited file** in the original format (CSV, JSON, YAML, XML, SQL, INI,
+  log, Markdown, HTML, Excel). Your original file is never touched.
+  PDF previews are read-only (download gives the extracted text).
 - **Exports**: cleaned CSV, Markdown tables and summaries, Mermaid diagrams
   (`erDiagram` / `mindmap`) copied to the clipboard, ER diagram as SVG or PNG.
 - **Built-in samples** for every format — one click, no file needed.

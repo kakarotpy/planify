@@ -80,6 +80,21 @@ en:{
   pastedName:"pasted-content",
   primaryKey:"primary key", foreignKey:"foreign key",
   typeNumber:"number", typeDate:"date", typeBool:"boolean", typeText:"text",
+  edit:"Edit", doneEditing:"Done", undo:"Undo", resetFile:"Reset to original",
+  downloadEdited:"Download edited file", edited:"Edited", notEdited:"Original",
+  addRow:"Add row", addColumn:"Add column", deleteRow:"Delete row", deleteColumn:"Delete column",
+  renameColumn:"Rename column", addNode:"Add item", deleteNode:"Delete item",
+  addChild:"Add element", addAttribute:"Add attribute", deleteElement:"Delete element",
+  save:"Save", invalidValue:"That value is not valid here — nothing was changed.",
+  editHint:"Edit mode: click a cell to change it. Changes update stats, charts and exports.",
+  source:"Source", sourceHint:"Edit the source — the preview updates as you type.",
+  addTable:"Add table", deleteTable:"Delete table", tableName:"Table name",
+  columnName:"Column name", columnType:"Type", newKey:"Key", newValue:"Value",
+  valueType:"Type", typeAuto:"auto", typeString:"string", typeNull:"null",
+  typeObject:"object {}", typeArray:"array []", tagName:"Element name",
+  maskedEditHint:"Leave blank to keep the current secret value.",
+  levelInvalid:"Level must be TRACE, DEBUG, INFO, WARN, ERROR, FATAL or CRITICAL.",
+  nameRequired:"A name is required and must be unique here.",
   langBtn:"العربية",
 },
 ar:{
@@ -159,6 +174,21 @@ ar:{
   pastedName:"محتوى-ملصوق",
   primaryKey:"مفتاح أساسي", foreignKey:"مفتاح خارجي",
   typeNumber:"رقم", typeDate:"تاريخ", typeBool:"منطقي", typeText:"نص",
+  edit:"تعديل", doneEditing:"تم", undo:"تراجع", resetFile:"استعادة الأصل",
+  downloadEdited:"تنزيل الملف المعدّل", edited:"معدّل", notEdited:"الأصل",
+  addRow:"إضافة صف", addColumn:"إضافة عمود", deleteRow:"حذف الصف", deleteColumn:"حذف العمود",
+  renameColumn:"إعادة تسمية العمود", addNode:"إضافة عنصر", deleteNode:"حذف العنصر",
+  addChild:"إضافة عنصر فرعي", addAttribute:"إضافة خاصية", deleteElement:"حذف العنصر",
+  save:"حفظ", invalidValue:"هذه القيمة غير صالحة هنا — لم يتغير شيء.",
+  editHint:"وضع التعديل: انقر خلية لتغييرها. تتحدث الإحصاءات والرسوم والتصدير فوراً.",
+  source:"المصدر", sourceHint:"عدّل المصدر — تتحدث المعاينة أثناء الكتابة.",
+  addTable:"إضافة جدول", deleteTable:"حذف الجدول", tableName:"اسم الجدول",
+  columnName:"اسم العمود", columnType:"النوع", newKey:"المفتاح", newValue:"القيمة",
+  valueType:"النوع", typeAuto:"تلقائي", typeString:"نص", typeNull:"فارغ",
+  typeObject:"كائن {}", typeArray:"مصفوفة []", tagName:"اسم العنصر",
+  maskedEditHint:"اتركه فارغاً للإبقاء على القيمة السرية الحالية.",
+  levelInvalid:"يجب أن يكون المستوى TRACE أو DEBUG أو INFO أو WARN أو ERROR أو FATAL أو CRITICAL.",
+  nameRequired:"الاسم مطلوب ويجب أن يكون فريداً هنا.",
   langBtn:"English",
 }};
 let lang = (typeof localStorage !== "undefined" && localStorage.getItem("planify-lang")) || "en";
@@ -654,7 +684,7 @@ function xmlRepeatedTable(root){
     for (const c of node.children) (groups[c.tag] ??= []).push(c);
     for (const [tag, list] of Object.entries(groups)){
       if (list.length >= 2 && (!best || list.length > best.list.length))
-        best = {tag, list};
+        best = {tag, list, parent: node};
     }
     node.children.forEach(walk);
   })(root);
@@ -671,7 +701,7 @@ function xmlRepeatedTable(root){
     return r;
   });
   records.forEach(r=>headers.forEach(h=>{ if (!(h in r)) r[h] = ""; }));
-  return {tag: best.tag, headers, records};
+  return {tag: best.tag, headers, records, nodes: best.list, parent: best.parent};
 }
 
 /* ---- YAML: safe subset parser (nested maps/lists/scalars/flow, no eval) ---- */
@@ -874,7 +904,7 @@ function parseMarkdown(text){
           headers.forEach((hd,k)=> r[hd] = cells[k] ?? "");
           records.push(r); j++;
         }
-        tables.push({headers, records});
+        tables.push({headers, records, start: i, end: j - 1});
         i = j - 1;
       }
     }
@@ -1007,6 +1037,198 @@ function pdfAnalyze(pagesText){
           headings: headings.slice(0,60), table, text: pagesText.join("\n\n")};
 }
 
+
+/* ---- editing: typed values, path ops, serializers (pure, testable) ---- */
+function parseTypedValue(raw, type = "auto"){
+  const str = String(raw ?? "");
+  if (type === "string") return str;
+  if (type === "null") return null;
+  if (type === "object") return {};
+  if (type === "array") return [];
+  const v = str.trim();
+  if (type === "number"){
+    if (v === "" || isNaN(Number(v))) throw new Error("not a number");
+    return Number(v);
+  }
+  if (type === "bool"){
+    if (/^(true|false)$/i.test(v)) return v.toLowerCase() === "true";
+    throw new Error("not a boolean");
+  }
+  // auto
+  if (v === "null" || v === "~") return null;
+  if (/^(true|false)$/i.test(v)) return v.toLowerCase() === "true";
+  if (/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(v)) return Number(v);
+  if (/^[[{]/.test(v)){ try{ return JSON.parse(v); }catch{ return str; } }
+  return str;
+}
+const getAtPath = (root, path) => path.reduce((v,k)=> v?.[k], root);
+function setAtPath(root, path, value){
+  if (!path.length) return value;
+  const parent = getAtPath(root, path.slice(0,-1));
+  parent[path[path.length-1]] = value;
+  return root;
+}
+function deleteAtPath(root, path){
+  const parent = getAtPath(root, path.slice(0,-1));
+  const key = path[path.length-1];
+  if (Array.isArray(parent)) parent.splice(+key, 1);
+  else delete parent[key];
+  return root;
+}
+function renameKeyAtPath(root, path, newKey){
+  const parent = getAtPath(root, path.slice(0,-1));
+  const oldKey = path[path.length-1];
+  if (Array.isArray(parent) || !(oldKey in parent)) throw new Error("not an object key");
+  if (!newKey || (newKey !== oldKey && newKey in parent)) throw new Error("duplicate key");
+  const rebuilt = {};
+  for (const [k,v] of Object.entries(parent)) rebuilt[k === oldKey ? newKey : k] = v;
+  for (const k of Object.keys(parent)) delete parent[k];
+  Object.assign(parent, rebuilt);
+  return root;
+}
+const serializeCSV = (headers, records) => tableToCsv(headers, records) + "\n";
+const serializeJSON = (value) => JSON.stringify(value, null, 2) + "\n";
+function yamlNeedsQuote(s){
+  return s === "" || /^\s|\s$/.test(s) || /[:#\[\]{},&*!|>'"%@`]/.test(s) ||
+    /^(true|false|null|~|[-+]?\d[\d.]*)$/i.test(s) || s.startsWith("- ") || s.includes("\n");
+}
+const yamlScalarOut = (v) =>
+  v === null ? "~" : typeof v === "boolean" || typeof v === "number" ? String(v)
+  : yamlNeedsQuote(String(v)) ? JSON.stringify(String(v)) : String(v);
+function serializeYAML(value){
+  const lines = [];
+  (function emit(v, indent, keyPrefix){
+    const pad = " ".repeat(indent);
+    if (Array.isArray(v)){
+      if (!v.length){ lines.push(`${pad}${keyPrefix}[]`); return; }
+      if (keyPrefix) lines.push(`${pad}${keyPrefix.trimEnd()}`);
+      const itemPad = " ".repeat(keyPrefix ? indent + 2 : indent);
+      for (const item of v){
+        if (item && typeof item === "object"){
+          const start = lines.length;
+          emit(item, itemPad.length + 2, "");
+          lines[start] = `${itemPad}- ` + lines[start].slice(itemPad.length + 2);
+        } else lines.push(`${itemPad}- ${yamlScalarOut(item)}`);
+      }
+    } else if (v && typeof v === "object"){
+      const entries = Object.entries(v);
+      if (!entries.length){ lines.push(`${pad}${keyPrefix}{}`); return; }
+      if (keyPrefix) lines.push(`${pad}${keyPrefix.trimEnd()}`);
+      const keyPad = " ".repeat(keyPrefix ? indent + 2 : indent);
+      for (const [k,x] of entries){
+        const key = yamlNeedsQuote(k) ? JSON.stringify(k) : k;
+        if (x && typeof x === "object" && Object.keys(x).length) emit(x, keyPad.length, `${key}: `);
+        else if (Array.isArray(x) && x.length) emit(x, keyPad.length, `${key}: `);
+        else lines.push(`${keyPad}${key}: ${x && typeof x === "object" ? (Array.isArray(x) ? "[]" : "{}") : yamlScalarOut(x)}`);
+      }
+    } else lines.push(`${pad}${keyPrefix}${yamlScalarOut(v)}`);
+  })(value, 0, "");
+  return lines.join("\n") + "\n";
+}
+const xmlEsc = (s) => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const xmlAttrEsc = (s) => xmlEsc(s).replace(/"/g,"&quot;");
+function serializeXML(root){
+  const lines = ['<?xml version="1.0" encoding="UTF-8"?>'];
+  (function emit(node, depth){
+    const pad = "  ".repeat(depth);
+    const attrs = Object.entries(node.attrs).map(([k,v])=>` ${k}="${xmlAttrEsc(v)}"`).join("");
+    if (!node.children.length && !node.text){ lines.push(`${pad}<${node.tag}${attrs}/>`); return; }
+    if (!node.children.length){ lines.push(`${pad}<${node.tag}${attrs}>${xmlEsc(node.text)}</${node.tag}>`); return; }
+    lines.push(`${pad}<${node.tag}${attrs}>`);
+    if (node.text) lines.push(`${pad}  ${xmlEsc(node.text)}`);
+    node.children.forEach(c=>emit(c, depth+1));
+    lines.push(`${pad}</${node.tag}>`);
+  })(root, 0);
+  return lines.join("\n") + "\n";
+}
+function serializeSQL(tables){
+  return tables.map(tb=>{
+    const pks = tb.columns.filter(c=>c.pk);
+    const lines = tb.columns.map(c=>{
+      let line = `  ${c.name} ${c.type || "TEXT"}`;
+      if (c.pk && pks.length === 1) line += " PRIMARY KEY";
+      if (c.notNull) line += " NOT NULL";
+      const fk = tb.fks.find(f=>f.column === c.name);
+      if (fk) line += ` REFERENCES ${fk.refTable}(${fk.refColumn})`;
+      return line;
+    });
+    if (pks.length > 1) lines.push(`  PRIMARY KEY (${pks.map(c=>c.name).join(", ")})`);
+    for (const fk of tb.fks)
+      if (!tb.columns.some(c=>c.name === fk.column))
+        lines.push(`  FOREIGN KEY (${fk.column}) REFERENCES ${fk.refTable}(${fk.refColumn})`);
+    return `CREATE TABLE ${tb.name} (\n${lines.join(",\n")}\n);`;
+  }).join("\n\n") + "\n";
+}
+function serializeINI(entries){
+  const order = [];
+  const groups = new Map();
+  for (const e of entries){
+    if (!groups.has(e.section)){ groups.set(e.section, []); order.push(e.section); }
+    groups.get(e.section).push(e);
+  }
+  const blocks = order.map(section=>{
+    const lines = section ? [`[${section}]`] : [];
+    for (const e of groups.get(section)) lines.push(`${e.key} = ${e.value}`);
+    return lines.join("\n");
+  });
+  return blocks.join("\n\n") + "\n";
+}
+function serializeLog(entries){
+  return entries.map(e=>{
+    const head = [e.time, e.level].filter(Boolean).join(" ");
+    const msg = String(e.message ?? "").replace(/\n/g, "\n  ");
+    return head ? `${head} ${msg}` : msg;
+  }).join("\n") + "\n";
+}
+/* HTML table surgery on the source text (flat tables; nested tables are left alone) */
+function htmlTableRanges(text){
+  return [...String(text).matchAll(/<table[\s\S]*?<\/table>/gi)]
+    .map(m=>({start:m.index, end:m.index + m[0].length, html:m[0]}));
+}
+function htmlEditTable(text, tableIdx, op){
+  const ranges = htmlTableRanges(text);
+  const range = ranges[tableIdx];
+  if (!range) throw new Error("no such table");
+  let html = range.html;
+  const rows = [...html.matchAll(/<tr[^>]*>[\s\S]*?<\/tr>/gi)];
+  const cellRe = /<t([hd])([^>]*)>[\s\S]*?<\/t\1>/gi;
+  const replaceRow = (rowIdx, newRowHtml) => {
+    const r = rows[rowIdx]; if (!r) throw new Error("no such row");
+    html = html.slice(0, r.index) + newRowHtml + html.slice(r.index + r[0].length);
+  };
+  if (op.type === "cell" || op.type === "header"){
+    const rowIdx = op.type === "header" ? 0 : op.row + 1;
+    const r = rows[rowIdx]; if (!r) throw new Error("no such row");
+    const cells = [...r[0].matchAll(cellRe)];
+    const cell = cells[op.col]; if (!cell) throw new Error("no such cell");
+    const tag = cell[1];
+    const newCell = `<t${tag}${cell[2]}>${xmlEsc(op.value)}</t${tag}>`;
+    replaceRow(rowIdx, r[0].slice(0, cell.index) + newCell + r[0].slice(cell.index + cell[0].length));
+  } else if (op.type === "addRow"){
+    const width = rows.length ? [...rows[0][0].matchAll(cellRe)].length : 1;
+    const newRow = `<tr>${"<td></td>".repeat(width)}</tr>`;
+    const last = rows[rows.length-1];
+    if (last) html = html.slice(0, last.index + last[0].length) + "\n    " + newRow + html.slice(last.index + last[0].length);
+    else html = html.replace(/<\/table>/i, newRow + "</table>");
+  } else if (op.type === "deleteRow"){
+    replaceRow(op.row + 1, "");
+  } else if (op.type === "addColumn"){
+    // rebuild from the end so row offsets stay valid
+    for (let i = rows.length - 1; i >= 0; i--){
+      const tag = i === 0 ? "th" : "td";
+      const content = i === 0 ? xmlEsc(op.name) : "";
+      replaceRow(i, rows[i][0].replace(/<\/tr>/i, `<${tag}>${content}</${tag}></tr>`));
+    }
+  } else if (op.type === "deleteColumn"){
+    for (let i = rows.length - 1; i >= 0; i--){
+      const cells = [...rows[i][0].matchAll(cellRe)];
+      const cell = cells[op.col]; if (!cell) continue;
+      replaceRow(i, rows[i][0].slice(0, cell.index) + rows[i][0].slice(cell.index + cell[0].length));
+    }
+  }
+  return text.slice(0, range.start) + html + text.slice(range.end);
+}
+
 /* ---- format detection ---- */
 function sniffFormat(text){
   const s = text.trim();
@@ -1050,11 +1272,15 @@ if (typeof module !== "undefined") module.exports = {
   parseXML, xmlStats, xmlToValue, xmlRepeatedTable,
   parseYAML, parseMarkdown, parseHTML, parseLog, parseLogLine,
   parseINI, isSecretKey, maskValue, pdfAnalyze,
+  parseTypedValue, getAtPath, setAtPath, deleteAtPath, renameKeyAtPath,
+  serializeCSV, serializeJSON, serializeYAML, serializeXML, serializeSQL,
+  serializeINI, serializeLog, htmlEditTable,
   detectFormat, sniffFormat, COMPAT, compatibleOutputs, FORMATS, OUTPUTS,
 };
 
 /* ================= app state ================= */
-const state = { recent: [], current: null, from: "auto", to: "auto" };
+const state = { recent: [], current: null, from: "auto", to: "auto",
+  editingPanels: new Set(), pendingCell: null };
 const landingEl = () => $("#landing"), resultEl = () => $("#result");
 
 function applyI18n(){
@@ -1107,6 +1333,202 @@ function applyChosenOutput(){
   if (notice) notice.after(panel); else body.prepend(panel);
 }
 
+
+/* ================= editing core =================
+   Each open file keeps a parsed model, the original snapshot, an undo
+   stack of snapshots and a dirty flag. Every edit commits through
+   commitEdit(), which snapshots for undo, mutates the model and
+   re-renders the whole preview (stats, chart, exports) preserving
+   scroll and focus. The original file is untouched until download. */
+const snapshotModel = (current) => JSON.stringify(current.model);
+function buildModel(current){
+  const {format, text} = current;
+  switch (format){
+    case "csv": case "xlsx":
+      return current.table || rowsToTable(parseDelimited(text, detectDelimiter(text)));
+    case "sql": {
+      const tables = parseSQL(text);
+      if (!tables.length) throw new Error("no tables");
+      return {tables};
+    }
+    case "json": return {value: parseJSONValue(text)};
+    case "yaml": return {value: parseYAML(text)};
+    case "xml": return {root: parseXML(text)};
+    case "log": return {entries: parseLog(text).entries};
+    case "ini": {
+      const ini = parseINI(text);
+      if (!ini.entries.length) throw new Error("no config entries");
+      return {entries: ini.entries};
+    }
+    case "pdf": return {analysis: current.pdf, text: current.text};
+    default: return {text}; // markdown, html, text
+  }
+}
+function initEditing(current){
+  if (current.model) return;
+  current.model = buildModel(current);
+  current.originalSnapshot = snapshotModel(current);
+  current.undoStack = [];
+  current.dirty = false;
+}
+function pushUndo(current, snapshot){
+  current.undoStack.push(snapshot ?? snapshotModel(current));
+  if (current.undoStack.length > 60) current.undoStack.shift();
+}
+function refreshDirty(current){
+  current.dirty = snapshotModel(current) !== current.originalSnapshot;
+}
+function rerenderPreserving(){
+  const current = state.current;
+  const scrollY = window.scrollY;
+  const active = document.activeElement;
+  const focusKey = active?.dataset?.focusKey;
+  const selStart = active?.selectionStart, selEnd = active?.selectionEnd;
+  renderResult(current, false, {preserveScroll:true});
+  window.scrollTo({top:scrollY});
+  if (focusKey){
+    const el = document.querySelector(`[data-focus-key="${CSS.escape(focusKey)}"]`);
+    if (el){
+      el.focus();
+      if (selStart != null && el.setSelectionRange)
+        try{ el.setSelectionRange(selStart, selEnd); }catch{}
+    }
+  }
+  if (state.pendingCell){
+    const {key, row, col} = state.pendingCell;
+    state.pendingCell = null;
+    const btn = document.querySelector(
+      `[data-edit-key="${CSS.escape(key)}"] .cell-btn[data-row="${row}"][data-col="${col}"]`);
+    if (btn) btn.click();
+  }
+}
+function commitEdit(mutator){
+  const current = state.current;
+  pushUndo(current);
+  try{ mutator(current.model); }
+  catch(e){ current.undoStack.pop(); toast(t("invalidValue")); return false; }
+  refreshDirty(current);
+  rerenderPreserving();
+  return true;
+}
+function undoEdit(){
+  const current = state.current;
+  if (!current?.undoStack?.length) return;
+  current.model = JSON.parse(current.undoStack.pop());
+  refreshDirty(current);
+  rerenderPreserving();
+}
+function resetEdit(){
+  const current = state.current;
+  if (!current?.dirty) return;
+  pushUndo(current);
+  current.model = JSON.parse(current.originalSnapshot);
+  current.dirty = false;
+  rerenderPreserving();
+}
+function editedFile(current){
+  const model = current.model;
+  const extOf = (name, fallback) => {
+    const ext = (name.split(".").pop() || "").toLowerCase();
+    return /^[a-z0-9]{1,8}$/.test(ext) && name.includes(".") ? name : `${baseName(name)}.${fallback}`;
+  };
+  switch (current.format){
+    case "csv": return {name: extOf(current.name, "csv"),
+      content: serializeCSV(model.headers, model.records), type:"text/csv"};
+    case "xlsx": return {name: extOf(current.name, "xlsx"), xlsx:true};
+    case "sql": return {name: extOf(current.name, "sql"),
+      content: serializeSQL(model.tables), type:"text/plain"};
+    case "json": return {name: extOf(current.name, "json"),
+      content: serializeJSON(model.value), type:"application/json"};
+    case "yaml": return {name: extOf(current.name, "yaml"),
+      content: serializeYAML(model.value), type:"text/yaml"};
+    case "xml": return {name: extOf(current.name, "xml"),
+      content: serializeXML(model.root), type:"application/xml"};
+    case "log": return {name: extOf(current.name, "log"),
+      content: serializeLog(model.entries), type:"text/plain"};
+    case "ini": return {name: extOf(current.name, "ini"),
+      content: serializeINI(model.entries), type:"text/plain"};
+    case "pdf": return {name: baseName(current.name) + ".txt",
+      content: model.text, type:"text/plain"};
+    case "markdown": return {name: extOf(current.name, "md"),
+      content: model.text, type:"text/markdown"};
+    case "html": return {name: extOf(current.name, "html"),
+      content: model.text, type:"text/html"};
+    default: return {name: extOf(current.name, "txt"),
+      content: model.text, type:"text/plain"};
+  }
+}
+function downloadEdited(){
+  const current = state.current;
+  if (!current?.model) return;
+  const file = editedFile(current);
+  if (file.xlsx){
+    if (window.XLSX){
+      const {headers, records} = current.model;
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...records.map(r=>headers.map(h=>r[h] ?? ""))]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+      XLSX.writeFile(wb, file.name);
+      toast(t("downloaded"));
+    } else {
+      download(baseName(current.name) + ".csv",
+        serializeCSV(current.model.headers, current.model.records), "text/csv");
+    }
+    return;
+  }
+  download(file.name, file.content, file.type);
+}
+function renderEditBar(){
+  const bar = $("#editBar");
+  const current = state.current;
+  if (!bar || !current?.model){ if (bar) bar.innerHTML = ""; return; }
+  bar.innerHTML = `
+    <span class="dirty-state ${current.dirty ? "is-dirty" : ""}" role="status">
+      <span class="dirty-dot" aria-hidden="true"></span>${esc(current.dirty ? t("edited") : t("notEdited"))}
+    </span>
+    <span class="edit-bar-actions">
+      <button class="btn btn-small" type="button" data-act="undo" ${current.undoStack.length ? "" : "disabled"}>${esc(t("undo"))}</button>
+      <button class="btn btn-small" type="button" data-act="reset" ${current.dirty ? "" : "disabled"}>${esc(t("resetFile"))}</button>
+      <button class="btn btn-small btn-primary" type="button" data-act="download">${esc(t("downloadEdited"))}</button>
+    </span>`;
+  bar.querySelector('[data-act="undo"]').addEventListener("click", undoEdit);
+  bar.querySelector('[data-act="reset"]').addEventListener("click", resetEdit);
+  bar.querySelector('[data-act="download"]').addEventListener("click", downloadEdited);
+}
+/* small inline form used by table/tree editors */
+function inlineForm(fields, onSave){
+  const form = document.createElement("form");
+  form.className = "inline-form";
+  form.innerHTML = fields.map(f=>{
+    if (f.type === "select")
+      return `<label>${esc(f.label)}<select name="${f.name}">${f.options.map(o=>
+        `<option value="${esc(o.value)}"${o.value===f.value?" selected":""}>${esc(o.label)}</option>`).join("")}</select></label>`;
+    return `<label>${esc(f.label)}<input name="${f.name}" value="${esc(f.value ?? "")}"
+      ${f.placeholder ? `placeholder="${esc(f.placeholder)}"` : ""} dir="auto" autocomplete="off"></label>`;
+  }).join("") + `<span class="inline-form-actions">
+      <button class="btn btn-small btn-primary" type="submit">${esc(t("save"))}</button>
+      <button class="btn btn-small" type="button" data-cancel>${esc(t("cancel"))}</button>
+    </span>`;
+  form.addEventListener("submit", e=>{
+    e.preventDefault();
+    const data = {};
+    for (const f of fields) data[f.name] = form.elements[f.name].value;
+    if (onSave(data) === false){
+      form.classList.add("invalid");
+      toast(t("invalidValue"));
+      form.querySelector("input,select")?.focus();
+    }
+  });
+  form.querySelector("[data-cancel]").addEventListener("click", ()=>rerenderPreserving());
+  return form;
+}
+const typeOptions = (selected) => [
+  ["auto", t("typeAuto")], ["string", t("typeString")], ["number", t("typeNumber")],
+  ["bool", t("typeBool")], ["null", t("typeNull")],
+].map(([value,label])=>({value, label}));
+const guessType = (v) => v === null ? "null" : typeof v === "number" ? "number"
+  : typeof v === "boolean" ? "bool" : "string";
+
 /* ================= shared panel builders ================= */
 function statCard(value, label){
   return `<div class="stat"><div class="stat-value">${esc(value)}</div><div class="stat-label">${esc(label)}</div></div>`;
@@ -1153,57 +1575,216 @@ function valueToMarkdown(value, title){
   return lines.join("\n");
 }
 
-/* ================= table renderer ================= */
-function tableHTML(headers, types){
-  const head = headers.map((h,i)=>`<th data-col="${i}" scope="col">${esc(h)}<span class="col-type">${esc(t("type"+cap(types[i])))}</span></th>`).join("");
-  return `<div class="table-wrap"><table class="data"><thead><tr>${head}</tr></thead><tbody></tbody></table></div>
+/* ================= table renderer (editable) =================
+   opts.edit = { key, fixedColumns, onCell(record,header,value,row,col),
+     onRename(oldName,newName), onAddRow(), onDeleteRow(record,row),
+     onAddColumn(name), onDeleteColumn(header,col),
+     cellEditable(record,header,row,col), cellDisplay(record,header,row,col) }
+   Callbacks commit through commitEdit(); returning false rejects the edit. */
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function tableHTML(headers, types, editing, edit){
+  const head = headers.map((h,i)=>{
+    if (!editing || !edit)
+      return `<th data-col="${i}" scope="col">${esc(h)}<span class="col-type">${esc(t("type"+cap(types[i])))}</span></th>`;
+    const rename = edit.onRename
+      ? `<button class="th-name" type="button" data-rename="${i}" title="${esc(t("renameColumn"))}">${esc(h)}</button>`
+      : `<span>${esc(h)}</span>`;
+    const del = edit.onDeleteColumn && headers.length > 1
+      ? `<button class="mini-btn th-del" type="button" data-delcol="${i}" aria-label="${esc(t("deleteColumn"))}: ${esc(h)}">×</button>` : "";
+    return `<th data-col="${i}" scope="col"><span class="th-edit">${rename}${del}</span><span class="col-type">${esc(t("type"+cap(types[i])))}</span></th>`;
+  }).join("");
+  const rowHead = editing && edit?.onDeleteRow ? `<th class="row-actions-head" scope="col"><span class="sr-only">${esc(t("deleteRow"))}</span></th>` : "";
+  return `<div class="table-wrap"><table class="data"><thead><tr>${rowHead}${head}</tr></thead><tbody></tbody></table></div>
           <div class="table-foot"></div>`;
 }
-const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-function fillTable(panel, headers, records, types, rowClass){
+function fillTable(panel, headers, records, types, opts){
   const tbody = panel.querySelector("tbody"), foot = panel.querySelector(".table-foot");
   const LIMIT = 500;
   const shown = records.slice(0, LIMIT);
-  tbody.innerHTML = shown.map(r=>`<tr${rowClass && rowClass(r) ? ` class="${rowClass(r)}"` : ""}>`+headers.map((h,i)=>{
-    const v = r[h];
-    if (v === "" || v == null) return `<td class="null">—</td>`;
-    return `<td class="${types[i]==="number"?"num":""}" dir="auto">${esc(v)}</td>`;
-  }).join("")+"</tr>").join("");
-  foot.textContent = t("showingRows")(fmtNum(shown.length), fmtNum(records.length));
-}
-function makeSortable(panel, headers, records, types, rerender){
-  let sortCol = -1, dir = 1;
-  panel.querySelectorAll("th").forEach(th=>{
-    th.addEventListener("click", ()=>{
-      const i = +th.dataset.col;
-      dir = sortCol === i ? -dir : 1; sortCol = i;
-      const h = headers[i];
-      records.sort((a,b)=>{
-        const x=a[h], y=b[h];
-        if (types[i]==="number") return (toNumber(x)-toNumber(y))*dir;
-        return String(x).localeCompare(String(y), undefined, {numeric:true})*dir;
-      });
-      panel.querySelectorAll(".sort-arrow").forEach(e=>e.remove());
-      th.insertAdjacentHTML("beforeend", ` <span class="sort-arrow">${dir>0?"▲":"▼"}</span>`);
-      rerender();
-    });
-  });
+  const editing = panel.dataset.editing === "1";
+  const edit = opts.edit;
+  tbody.innerHTML = shown.map(r=>{
+    const rowIdx = opts.allRecords.indexOf(r);
+    const del = editing && edit?.onDeleteRow
+      ? `<td class="row-actions"><button class="mini-btn" type="button" data-delrow="${rowIdx}" aria-label="${esc(t("deleteRow"))}">×</button></td>` : "";
+    const cells = headers.map((h,i)=>{
+      const display = edit?.cellDisplay ? edit.cellDisplay(r,h,rowIdx,i) : r[h];
+      const editable = editing && edit?.onCell &&
+        (!edit.cellEditable || edit.cellEditable(r,h,rowIdx,i));
+      if (editable)
+        return `<td class="${types[i]==="number"?"num":""}"><button class="cell-btn" type="button"
+          data-row="${rowIdx}" data-col="${i}" dir="auto">${display === "" || display == null
+            ? '<span class="null">—</span>' : esc(display)}</button></td>`;
+      if (display === "" || display == null) return `<td class="null">—</td>`;
+      return `<td class="${types[i]==="number"?"num":""}" dir="auto">${esc(display)}</td>`;
+    }).join("");
+    return `<tr${opts.rowClass && opts.rowClass(r) ? ` class="${opts.rowClass(r)}"` : ""}>${del}${cells}</tr>`;
+  }).join("");
+  foot.innerHTML = `<span>${esc(t("showingRows")(fmtNum(shown.length), fmtNum(records.length)))}</span>
+    ${editing ? `<span class="edit-hint">${esc(t("editHint"))}</span>` : ""}`;
 }
 function makeTablePanel(title, headers, records, opts = {}){
+  opts.allRecords = records;
+  const edit = opts.edit;
+  const editKey = edit?.key || title;
+  const editing = !!(edit && state.editingPanels.has(editKey));
   const types = headers.map(h => columnType(records.map(r=>r[h])));
-  const searchHTML = opts.search
-    ? `<div class="toolbar"><input type="search" placeholder="${esc(t("searchRows"))}" aria-label="${esc(t("searchRows"))}"></div>` : "";
+  const toolbarParts = [];
+  if (opts.search)
+    toolbarParts.push(`<input type="search" placeholder="${esc(t("searchRows"))}" aria-label="${esc(t("searchRows"))}">`);
+  if (edit){
+    toolbarParts.push(`<button class="btn btn-small ${editing ? "btn-primary" : ""}" type="button" data-edit-toggle aria-pressed="${editing}">${esc(editing ? t("doneEditing") : t("edit"))}</button>`);
+    if (editing && edit.onAddRow)
+      toolbarParts.push(`<button class="btn btn-small" type="button" data-addrow>+ ${esc(t("addRow"))}</button>`);
+    if (editing && edit.onAddColumn)
+      toolbarParts.push(`<button class="btn btn-small" type="button" data-addcol>+ ${esc(t("addColumn"))}</button>`);
+  }
+  const toolbarHTML = toolbarParts.length ? `<div class="toolbar">${toolbarParts.join("")}</div>` : "";
   const panel = makePanel(opts.output || "table", title,
-    `<div class="panel-body flush">${tableHTML(headers, types)}</div>`, searchHTML);
+    `<div class="panel-body flush">${tableHTML(headers, types, editing, edit)}</div>`, toolbarHTML);
+  panel.dataset.editKey = editKey;
+  panel.dataset.editing = editing ? "1" : "";
   let view = records;
+  let sortCol = -1, sortDir = 1;
   const search = panel.querySelector("input[type=search]");
   const match = r => !search || !search.value ||
     headers.some(h=>String(r[h]).toLowerCase().includes(search.value.toLowerCase()));
-  const rerender = () => fillTable(panel, headers, view, types, opts.rowClass);
+  const rerender = () => { fillTable(panel, headers, view, types, opts); wireCells(); };
+  function wireCells(){
+    if (!edit) return;
+    panel.querySelectorAll(".cell-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        const row = +btn.dataset.row, col = +btn.dataset.col;
+        const record = records[row], header = headers[col];
+        const current = edit.cellEditValue ? edit.cellEditValue(record,header,row,col)
+                                           : (record[header] ?? "");
+        const td = btn.closest("td");
+        const form = inlineForm(
+          [{name:"value", label:header, value:current,
+            placeholder: edit.cellPlaceholder?.(record,header,row,col)}],
+          (data)=> edit.onCell(record, header, data.value, row, col));
+        td.replaceChildren(form);
+        const input = form.querySelector("input");
+        input.focus(); input.select();
+      });
+    });
+    panel.querySelectorAll("[data-delrow]").forEach(btn=>
+      btn.addEventListener("click", ()=>{
+        const row = +btn.dataset.delrow;
+        edit.onDeleteRow(records[row], row);
+      }));
+  }
   rerender();
-  makeSortable(panel, headers, records, types, ()=>{ view = records.filter(match); rerender(); });
+  // sorting (disabled in edit mode: header click renames instead)
+  panel.querySelectorAll("th[data-col]").forEach(th=>{
+    th.addEventListener("click", e=>{
+      if (panel.dataset.editing === "1" || e.target.closest("button")) return;
+      const i = +th.dataset.col;
+      sortDir = sortCol === i ? -sortDir : 1; sortCol = i;
+      const h = headers[i];
+      records.sort((a,b)=>{
+        const x=a[h], y=b[h];
+        if (types[i]==="number") return (toNumber(x)-toNumber(y))*sortDir;
+        return String(x).localeCompare(String(y), undefined, {numeric:true})*sortDir;
+      });
+      panel.querySelectorAll(".sort-arrow").forEach(el=>el.remove());
+      th.insertAdjacentHTML("beforeend", ` <span class="sort-arrow">${sortDir>0?"▲":"▼"}</span>`);
+      view = records.filter(match); rerender();
+    });
+  });
   if (search) search.addEventListener("input", ()=>{ view = records.filter(match); rerender(); });
+  if (edit){
+    panel.querySelector("[data-edit-toggle]").addEventListener("click", ()=>{
+      if (state.editingPanels.has(editKey)) state.editingPanels.delete(editKey);
+      else state.editingPanels.add(editKey);
+      rerenderPreserving();
+    });
+    // double-click / double-tap a cell jumps straight into editing it
+    panel.querySelector("tbody").addEventListener("dblclick", e=>{
+      if (panel.dataset.editing === "1") return;
+      const td = e.target.closest("td"); if (!td) return;
+      const tr = td.parentElement;
+      const row = records.indexOf(view[[...tr.parentElement.children].indexOf(tr)]);
+      const col = [...tr.children].indexOf(td);
+      if (row < 0 || col < 0 || col >= headers.length) return;
+      state.editingPanels.add(editKey);
+      state.pendingCell = {key:editKey, row, col};
+      rerenderPreserving();
+    });
+    panel.querySelector("[data-addrow]")?.addEventListener("click", ()=>edit.onAddRow());
+    panel.querySelector("[data-addcol]")?.addEventListener("click", ()=>{
+      const foot = panel.querySelector(".table-foot");
+      const form = inlineForm(
+        [{name:"name", label:t("addColumn"), value:""}],
+        (data)=>{
+          const name = data.name.trim();
+          if (!name || headers.includes(name)){ toast(t("nameRequired")); return false; }
+          return edit.onAddColumn(name);
+        });
+      foot.replaceChildren(form);
+      form.querySelector("input").focus();
+    });
+    panel.querySelectorAll("[data-delcol]").forEach(btn=>
+      btn.addEventListener("click", ()=>{
+        const col = +btn.dataset.delcol;
+        edit.onDeleteColumn(headers[col], col);
+      }));
+    panel.querySelectorAll("[data-rename]").forEach(btn=>
+      btn.addEventListener("click", ()=>{
+        const col = +btn.dataset.rename, oldName = headers[col];
+        const th = btn.closest("th");
+        const form = inlineForm(
+          [{name:"name", label:t("renameColumn"), value:oldName}],
+          (data)=>{
+            const name = data.name.trim();
+            if (!name || (name !== oldName && headers.includes(name))){
+              toast(t("nameRequired")); return false;
+            }
+            if (name === oldName){ rerenderPreserving(); return true; }
+            return edit.onRename(oldName, name, col);
+          });
+        th.replaceChildren(form);
+        const input = form.querySelector("input");
+        input.focus(); input.select();
+      }));
+  }
   return panel;
+}
+/* generic editable-table callbacks for a plain {headers, records} model */
+function plainTableEdit(key, getTable){
+  return {
+    key,
+    onCell: (record, header, value) => commitEdit(()=>{ record[header] = value; }),
+    onRename: (oldName, newName) => commitEdit(()=>{
+      const tb = getTable();
+      tb.headers = tb.headers.map(h=>h === oldName ? newName : h);
+      for (const r of tb.records){
+        const rebuilt = {};
+        for (const h of tb.headers) rebuilt[h] = h === newName ? r[oldName] : r[h];
+        for (const k of Object.keys(r)) delete r[k];
+        Object.assign(r, rebuilt);
+      }
+    }),
+    onAddRow: () => commitEdit(()=>{
+      const tb = getTable();
+      const r = {}; tb.headers.forEach(h=>r[h] = "");
+      tb.records.push(r);
+    }),
+    onDeleteRow: (record) => commitEdit(()=>{
+      const tb = getTable();
+      tb.records.splice(tb.records.indexOf(record), 1);
+    }),
+    onAddColumn: (name) => commitEdit(()=>{
+      const tb = getTable();
+      tb.headers.push(name);
+      tb.records.forEach(r=>r[name] = "");
+    }),
+    onDeleteColumn: (header) => commitEdit(()=>{
+      const tb = getTable();
+      tb.headers = tb.headers.filter(h=>h !== header);
+      tb.records.forEach(r=>delete r[header]);
+    }),
+  };
 }
 function drawChart(canvas, labels, values, kind){
   const dpr = window.devicePixelRatio || 1;
@@ -1254,7 +1835,8 @@ function drawChart(canvas, labels, values, kind){
     ctx.fillText(String(l).slice(0,14), 0, 0); ctx.restore();
   });
 }
-function renderTabular(name, headers, records){
+function renderTabular(name, model){
+  const {headers, records} = model;
   const types = headers.map(h => columnType(records.map(r=>r[h])));
   const numericIdx = types.map((ty,i)=>ty==="number"?i:-1).filter(i=>i>=0);
   const empty = records.reduce((s,r)=>s+headers.filter(h=>r[h]===""||r[h]==null).length,0);
@@ -1265,7 +1847,8 @@ function renderTabular(name, headers, records){
     statCard(fmtNum(empty), t("emptyCells"));
 
   const body = $("#resultBody"); body.innerHTML = "";
-  body.appendChild(makeTablePanel(t("table"), headers, records, {search:true}));
+  body.appendChild(makeTablePanel(t("table"), headers, records,
+    {search:true, edit: plainTableEdit("main-table", ()=>state.current.model)}));
 
   if (numericIdx.length){
     const labelOptions = headers.map((h,i)=>`<option value="${i}">${esc(h)}</option>`).join("");
@@ -1335,7 +1918,8 @@ function mermaidER(tables){
       lines.push(`  ${fk.refTable} ||--o{ ${tb.name} : "${fk.column}"`);
   return lines.join("\n");
 }
-function renderSQL(name, tables){
+function renderSQL(name, model){
+  const tables = model.tables;
   const rels = tables.reduce((s,tb)=>s+tb.fks.length,0);
   const cols = tables.reduce((s,tb)=>s+tb.columns.length,0);
   $("#statRow").innerHTML =
@@ -1457,12 +2041,7 @@ function renderSQL(name, tables){
   });
   svg.addEventListener("pointerup", ()=> drag = null);
 
-  const listPanel = makePanel("table", t("schemaTables"),
-    `<div class="panel-body"><div class="summary-grid">${tables.map(tb=>`
-      <div class="summary-card"><h4 dir="auto">${esc(tb.name)}</h4><dl>
-      ${tb.columns.map(c=>`<dt dir="auto">${esc(c.name)}${c.pk?" 🔑":c.fk?" ↗":""}</dt><dd>${esc(c.type)}</dd>`).join("")}
-      </dl></div>`).join("")}</div></div>`);
-  body.appendChild(listPanel);
+  body.appendChild(makeSqlEditorPanel(tables));
   body.appendChild(summaryPanel([
     [t("tables"), fmtNum(tables.length)],
     [t("relationships"), fmtNum(rels)],
@@ -1506,26 +2085,189 @@ function renderSQL(name, tables){
   );
 }
 
+
+/* ================= source pane (Markdown / HTML / text) ================= */
+function makeSourcePanel(){
+  const panel = makePanel("summary", t("source"),
+    `<div class="panel-body">
+       <p class="source-hint">${esc(t("sourceHint"))}</p>
+       <textarea class="source-editor" data-focus-key="source-editor" spellcheck="false"
+         aria-label="${esc(t("source"))}" dir="auto"></textarea>
+     </div>`);
+  const area = panel.querySelector(".source-editor");
+  area.value = state.current.model.text;
+  let burstSnapshot = null, timer = null;
+  area.addEventListener("input", ()=>{
+    const current = state.current;
+    if (burstSnapshot === null) burstSnapshot = snapshotModel(current);
+    current.model.text = area.value;
+    refreshDirty(current);
+    renderEditBar();
+    clearTimeout(timer);
+    timer = setTimeout(()=>{
+      pushUndo(current, burstSnapshot);
+      burstSnapshot = null;
+      rerenderPreserving();
+    }, 700);
+  });
+  return panel;
+}
+
+/* ================= SQL schema editor ================= */
+function makeSqlEditorPanel(tables){
+  const panel = makePanel("table", t("schemaTables"),
+    `<div class="panel-body"><div class="summary-grid sql-grid">${tables.map((tb,ti)=>`
+      <div class="summary-card sql-card">
+        <div class="sql-table-head">
+          <input class="sql-input sql-table-name" value="${esc(tb.name)}" dir="auto"
+            data-sql="table-name" data-ti="${ti}" data-focus-key="sql-table-${ti}"
+            aria-label="${esc(t("tableName"))}" autocomplete="off">
+          <button class="mini-btn" type="button" data-sql-del-table="${ti}"
+            aria-label="${esc(t("deleteTable"))}: ${esc(tb.name)}">×</button>
+        </div>
+        ${tb.columns.map((c,ci)=>{
+          const fk = tb.fks.find(f=>f.column === c.name);
+          return `<div class="sql-col-row">
+            <input class="sql-input" value="${esc(c.name)}" dir="auto"
+              data-sql="col-name" data-ti="${ti}" data-ci="${ci}"
+              data-focus-key="sql-col-${ti}-${ci}" aria-label="${esc(t("columnName"))}" autocomplete="off">
+            <input class="sql-input sql-type" value="${esc(c.type)}" dir="ltr"
+              data-sql="col-type" data-ti="${ti}" data-ci="${ci}"
+              data-focus-key="sql-type-${ti}-${ci}" aria-label="${esc(t("columnType"))}" autocomplete="off">
+            <label class="sql-pk"><input type="checkbox" data-sql-pk data-ti="${ti}" data-ci="${ci}"
+              ${c.pk ? "checked" : ""}> PK</label>
+            ${fk ? `<span class="sql-fk" dir="ltr">→ ${esc(fk.refTable)}.${esc(fk.refColumn)}</span>` : ""}
+            <button class="mini-btn" type="button" data-sql-del-col data-ti="${ti}" data-ci="${ci}"
+              aria-label="${esc(t("deleteColumn"))}: ${esc(c.name)}">×</button>
+          </div>`;
+        }).join("")}
+        <button class="btn btn-small" type="button" data-sql-add-col="${ti}">+ ${esc(t("addColumn"))}</button>
+      </div>`).join("")}</div></div>`,
+    `<div class="toolbar"><button class="btn btn-small" type="button" data-sql-add-table>+ ${esc(t("addTable"))}</button></div>`);
+  const validName = (name, taken) => name.trim() && !taken.includes(name.trim());
+  panel.addEventListener("change", e=>{
+    const el = e.target;
+    const ti = +el.dataset.ti, ci = +el.dataset.ci;
+    if (el.dataset.sql === "table-name"){
+      const oldName = tables[ti].name, newName = el.value.trim();
+      if (newName === oldName) return;
+      if (!validName(newName, tables.map(x=>x.name))){ toast(t("nameRequired")); rerenderPreserving(); return; }
+      commitEdit(m=>{
+        m.tables[ti].name = newName;
+        for (const tb of m.tables) for (const fk of tb.fks)
+          if (fk.refTable === oldName) fk.refTable = newName;
+      });
+    } else if (el.dataset.sql === "col-name"){
+      const tb = tables[ti], oldName = tb.columns[ci].name, newName = el.value.trim();
+      if (newName === oldName) return;
+      if (!validName(newName, tb.columns.map(c=>c.name))){ toast(t("nameRequired")); rerenderPreserving(); return; }
+      commitEdit(m=>{
+        m.tables[ti].columns[ci].name = newName;
+        for (const fk of m.tables[ti].fks) if (fk.column === oldName) fk.column = newName;
+        for (const other of m.tables) for (const fk of other.fks)
+          if (fk.refTable === tb.name && fk.refColumn === oldName) fk.refColumn = newName;
+      });
+    } else if (el.dataset.sql === "col-type"){
+      const newType = el.value.trim().toUpperCase() || "TEXT";
+      commitEdit(m=>{ m.tables[ti].columns[ci].type = newType; });
+    } else if (el.hasAttribute("data-sql-pk")){
+      commitEdit(m=>{ m.tables[ti].columns[ci].pk = el.checked; });
+    }
+  });
+  panel.addEventListener("click", e=>{
+    const delTable = e.target.closest("[data-sql-del-table]");
+    const addCol = e.target.closest("[data-sql-add-col]");
+    const delCol = e.target.closest("[data-sql-del-col]");
+    const addTable = e.target.closest("[data-sql-add-table]");
+    if (delTable){
+      const ti = +delTable.dataset.sqlDelTable, name = tables[ti].name;
+      commitEdit(m=>{
+        m.tables.splice(ti, 1);
+        for (const tb of m.tables) tb.fks = tb.fks.filter(f=>f.refTable !== name);
+      });
+    } else if (addCol){
+      const ti = +addCol.dataset.sqlAddCol;
+      commitEdit(m=>{
+        const tb = m.tables[ti];
+        let n = tb.columns.length + 1, name = `column_${n}`;
+        while (tb.columns.some(c=>c.name === name)) name = `column_${++n}`;
+        tb.columns.push({name, type:"TEXT", pk:false, fk:false, notNull:false});
+      });
+    } else if (delCol){
+      const ti = +delCol.dataset.ti, ci = +delCol.dataset.ci;
+      const tb = tables[ti], colName = tb.columns[ci].name;
+      commitEdit(m=>{
+        m.tables[ti].columns.splice(ci, 1);
+        m.tables[ti].fks = m.tables[ti].fks.filter(f=>f.column !== colName);
+        for (const other of m.tables)
+          other.fks = other.fks.filter(f=>!(f.refTable === tb.name && f.refColumn === colName));
+        for (const other of m.tables) for (const c of other.columns)
+          c.fk = other.fks.some(f=>f.column === c.name);
+      });
+    } else if (addTable){
+      commitEdit(m=>{
+        let n = m.tables.length + 1, name = `table_${n}`;
+        while (m.tables.some(x=>x.name === name)) name = `table_${++n}`;
+        m.tables.push({name, fks:[], columns:[
+          {name:"id", type:"INTEGER", pk:true, fk:false, notNull:false}]});
+      });
+    }
+  });
+  return panel;
+}
+
+/* editable callbacks for an array-of-objects table (JSON / YAML) */
+function objectArrayEdit(key, arr){
+  return {
+    key,
+    onCell: (record, header, value, row) => {
+      let typed;
+      try{ typed = parseTypedValue(value, "auto"); }catch{ return false; }
+      return commitEdit(()=>{ arr[row][header] = typed; });
+    },
+    onRename: (oldName, newName) => commitEdit(()=>{
+      for (const obj of arr) if (oldName in obj) renameKeyAtPath(obj, [oldName], newName);
+    }),
+    onAddRow: () => commitEdit(()=>{ arr.push({}); }),
+    onDeleteRow: (record, row) => commitEdit(()=>{ arr.splice(row, 1); }),
+    onAddColumn: (name) => commitEdit(()=>{ for (const obj of arr) obj[name] = ""; }),
+    onDeleteColumn: (header) => commitEdit(()=>{ for (const obj of arr) delete obj[header]; }),
+  };
+}
+
 /* ================= tree (JSON / XML / YAML) ================= */
 let treeBudget = 0;
-function treeHTML(value, key){
-  const label = key !== undefined ? `<span class="key">${esc(key)}</span>: ` : "";
+const pathAttr = (path) => esc(JSON.stringify(path));
+function treeActions(path, isContainer){
+  return `<span class="tree-actions">
+    ${isContainer ? `<button class="mini-btn" type="button" data-tree-add data-path="${pathAttr(path)}" aria-label="${esc(t("addNode"))}">+</button>` : ""}
+    ${path.length ? `<button class="mini-btn" type="button" data-tree-del data-path="${pathAttr(path)}" aria-label="${esc(t("deleteNode"))}">×</button>` : ""}
+  </span>`;
+}
+function treeHTML(value, key, path = [], keyKind = "root"){
+  const label = key !== undefined
+    ? (keyKind === "key"
+        ? `<button class="key-btn" type="button" data-tree-key data-path="${pathAttr(path)}" title="${esc(t("renameColumn"))}">${esc(key)}</button>: `
+        : `<span class="key">${esc(key)}</span>: `)
+    : "";
   if (++treeBudget > 3000) return `<li>${label}<span class="meta">…</span></li>`;
   if (Array.isArray(value)){
-    if (!value.length) return `<li>${label}<span class="meta">[]</span></li>`;
-    return `<li><button class="tree-toggle" type="button" aria-expanded="true">−</button>${label}<span class="meta">[${value.length}]</span>
-      <ul>${value.map((v,i)=>treeHTML(v, String(i))).join("")}</ul></li>`;
+    if (!value.length)
+      return `<li>${label}<span class="meta">[]</span>${treeActions(path, true)}</li>`;
+    return `<li><button class="tree-toggle" type="button" aria-expanded="true">−</button>${label}<span class="meta">[${value.length}]</span>${treeActions(path, true)}
+      <ul>${value.map((v,i)=>treeHTML(v, String(i), [...path, i], "index")).join("")}</ul></li>`;
   }
   if (value && typeof value === "object"){
     const entries = Object.entries(value);
-    if (!entries.length) return `<li>${label}<span class="meta">{}</span></li>`;
-    return `<li><button class="tree-toggle" type="button" aria-expanded="true">−</button>${label}<span class="meta">{${entries.length}}</span>
-      <ul>${entries.map(([k,v])=>treeHTML(v,k)).join("")}</ul></li>`;
+    if (!entries.length)
+      return `<li>${label}<span class="meta">{}</span>${treeActions(path, true)}</li>`;
+    return `<li><button class="tree-toggle" type="button" aria-expanded="true">−</button>${label}<span class="meta">{${entries.length}}</span>${treeActions(path, true)}
+      <ul>${entries.map(([k,v])=>treeHTML(v, k, [...path, k], "key")).join("")}</ul></li>`;
   }
-  if (typeof value === "string") return `<li>${label}<span class="str">"${esc(value)}"</span></li>`;
-  if (typeof value === "number") return `<li>${label}<span class="num-v">${esc(value)}</span></li>`;
-  if (typeof value === "boolean") return `<li>${label}<span class="bool-v">${value}</span></li>`;
-  return `<li>${label}<span class="null-v">null</span></li>`;
+  const cls = typeof value === "string" ? "str" : typeof value === "number" ? "num-v"
+            : typeof value === "boolean" ? "bool-v" : "null-v";
+  const shown = typeof value === "string" ? `"${esc(value)}"` : esc(value ?? "null");
+  return `<li>${label}<button class="leaf-btn ${cls}" type="button" data-tree-leaf data-path="${pathAttr(path)}">${shown}</button>${treeActions(path, false)}</li>`;
 }
 function makeTreePanel(value, rootKey){
   treeBudget = 0;
@@ -1537,13 +2279,197 @@ function makeTreePanel(value, rootKey){
       <button class="btn btn-small" data-act="expand" type="button">${esc(t("expandAll"))}</button>
       <button class="btn btn-small" data-act="collapse" type="button">${esc(t("collapseAll"))}</button>
     </div>`);
+  const openForm = (li, form) => {
+    li.querySelector(":scope > .inline-form")?.remove();
+    li.appendChild(form);
+    form.querySelector("input")?.focus();
+    form.querySelector("input")?.select();
+  };
   panel.querySelector(".tree").addEventListener("click", e=>{
-    const btn = e.target.closest(".tree-toggle"); if (!btn) return;
-    const ul = btn.parentElement.querySelector(":scope > ul");
-    const open = btn.getAttribute("aria-expanded") === "true";
-    btn.setAttribute("aria-expanded", String(!open));
-    btn.textContent = open ? "+" : "−";
-    if (ul) ul.hidden = open;
+    const toggle = e.target.closest(".tree-toggle");
+    if (toggle){
+      const ul = toggle.parentElement.querySelector(":scope > ul");
+      const open = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!open));
+      toggle.textContent = open ? "+" : "−";
+      if (ul) ul.hidden = open;
+      return;
+    }
+    const leaf = e.target.closest("[data-tree-leaf]");
+    const keyBtn = e.target.closest("[data-tree-key]");
+    const addBtn = e.target.closest("[data-tree-add]");
+    const delBtn = e.target.closest("[data-tree-del]");
+    const model = state.current.model;
+    if (leaf){
+      const path = JSON.parse(leaf.dataset.path);
+      const current = getAtPath(model.value, path);
+      openForm(leaf.closest("li"), inlineForm([
+        {name:"value", label:t("newValue"), value: current ?? ""},
+        {name:"type", label:t("valueType"), type:"select", value:guessType(current),
+         options:typeOptions()},
+      ], (data)=>{
+        let typed;
+        try{ typed = parseTypedValue(data.value, data.type); }catch{ return false; }
+        return commitEdit(m=>{ m.value = setAtPath(m.value, path, typed); });
+      }));
+    } else if (keyBtn){
+      const path = JSON.parse(keyBtn.dataset.path);
+      openForm(keyBtn.closest("li"), inlineForm([
+        {name:"name", label:t("newKey"), value:path[path.length-1]},
+      ], (data)=>{
+        const name = data.name.trim();
+        if (!name){ toast(t("nameRequired")); return false; }
+        try{
+          return commitEdit(m=>{ renameKeyAtPath(m.value, path, name); });
+        }catch{ toast(t("nameRequired")); return false; }
+      }));
+    } else if (addBtn){
+      const path = JSON.parse(addBtn.dataset.path);
+      const container = getAtPath(model.value, path);
+      const isObject = container && typeof container === "object" && !Array.isArray(container);
+      const fields = [
+        ...(isObject ? [{name:"key", label:t("newKey"), value:""}] : []),
+        {name:"value", label:t("newValue"), value:""},
+        {name:"type", label:t("valueType"), type:"select", value:"auto",
+         options:[...typeOptions(),
+           {value:"object", label:t("typeObject")}, {value:"array", label:t("typeArray")}]},
+      ];
+      openForm(addBtn.closest("li"), inlineForm(fields, (data)=>{
+        let typed;
+        try{ typed = parseTypedValue(data.value, data.type); }catch{ return false; }
+        if (isObject){
+          const key = data.key.trim();
+          if (!key || key in container){ toast(t("nameRequired")); return false; }
+          return commitEdit(m=>{ getAtPath(m.value, path)[key] = typed; });
+        }
+        return commitEdit(m=>{ getAtPath(m.value, path).push(typed); });
+      }));
+    } else if (delBtn){
+      const path = JSON.parse(delBtn.dataset.path);
+      commitEdit(m=>{ deleteAtPath(m.value, path); });
+    }
+  });
+  panel.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
+    const open = b.dataset.act === "expand";
+    panel.querySelectorAll(".tree-toggle").forEach(btn=>{
+      btn.setAttribute("aria-expanded", String(open)); btn.textContent = open ? "−" : "+";
+      const ul = btn.parentElement.querySelector(":scope > ul"); if (ul) ul.hidden = !open;
+    });
+  }));
+  return panel;
+}
+/* XML tree: elements, attributes and text are all editable in place */
+const xmlNodeAt = (root, path) => path.reduce((n,i)=>n.children[i], root);
+const validXmlName = (name) => /^[A-Za-z_][\w.-]*(:[A-Za-z_][\w.-]*)?$/.test(name);
+function xmlTreeHTML(node, path = []){
+  if (++treeBudget > 3000) return `<li><span class="meta">…</span></li>`;
+  const hasKids = node.children.length > 0;
+  const attrItems = Object.entries(node.attrs).map(([k,v])=>
+    `<li><button class="key-btn" type="button" data-xml-attr-name data-path="${pathAttr(path)}" data-attr="${esc(k)}">@${esc(k)}</button>:
+     <button class="leaf-btn str" type="button" data-xml-attr-value data-path="${pathAttr(path)}" data-attr="${esc(k)}">"${esc(v)}"</button>
+     <span class="tree-actions"><button class="mini-btn" type="button" data-xml-attr-del data-path="${pathAttr(path)}" data-attr="${esc(k)}" aria-label="${esc(t("deleteNode"))}">×</button></span></li>`).join("");
+  const textItem = node.text
+    ? `<li><button class="leaf-btn str" type="button" data-xml-text data-path="${pathAttr(path)}">"${esc(node.text)}"</button></li>` : "";
+  const inner = attrItems + textItem +
+    node.children.map((c,i)=>xmlTreeHTML(c, [...path, i])).join("");
+  return `<li>${inner ? `<button class="tree-toggle" type="button" aria-expanded="true">−</button>` : ""}
+    <span class="meta">&lt;</span><button class="key-btn" type="button" data-xml-tag data-path="${pathAttr(path)}" title="${esc(t("tagName"))}">${esc(node.tag)}</button><span class="meta">&gt;</span>
+    <span class="tree-actions">
+      <button class="mini-btn" type="button" data-xml-add-child data-path="${pathAttr(path)}" aria-label="${esc(t("addChild"))}">+</button>
+      <button class="mini-btn" type="button" data-xml-add-attr data-path="${pathAttr(path)}" aria-label="${esc(t("addAttribute"))}">@</button>
+      ${path.length ? `<button class="mini-btn" type="button" data-xml-del data-path="${pathAttr(path)}" aria-label="${esc(t("deleteElement"))}">×</button>` : ""}
+    </span>
+    ${inner ? `<ul>${inner}</ul>` : ""}</li>`;
+}
+function makeXmlTreePanel(root){
+  treeBudget = 0;
+  const tree = xmlTreeHTML(root);
+  const capped = treeBudget > 3000;
+  const panel = makePanel("diagram", t("jsonTree"),
+    `<div class="panel-body"><div class="tree" dir="ltr"><ul>${tree}</ul></div>${capped ? `<p class="notice">${esc(t("treeCapped"))}</p>` : ""}</div>`,
+    `<div class="toolbar">
+      <button class="btn btn-small" data-act="expand" type="button">${esc(t("expandAll"))}</button>
+      <button class="btn btn-small" data-act="collapse" type="button">${esc(t("collapseAll"))}</button>
+    </div>`);
+  const openForm = (li, form) => {
+    li.querySelector(":scope > .inline-form")?.remove();
+    li.appendChild(form);
+    form.querySelector("input")?.focus();
+    form.querySelector("input")?.select();
+  };
+  panel.querySelector(".tree").addEventListener("click", e=>{
+    const toggle = e.target.closest(".tree-toggle");
+    if (toggle){
+      const ul = toggle.parentElement.querySelector(":scope > ul");
+      const open = toggle.getAttribute("aria-expanded") === "true";
+      toggle.setAttribute("aria-expanded", String(!open));
+      toggle.textContent = open ? "+" : "−";
+      if (ul) ul.hidden = open;
+      return;
+    }
+    const btn = e.target.closest("[data-xml-tag],[data-xml-text],[data-xml-attr-name],[data-xml-attr-value],[data-xml-attr-del],[data-xml-add-child],[data-xml-add-attr],[data-xml-del]");
+    if (!btn) return;
+    const path = JSON.parse(btn.dataset.path);
+    const node = xmlNodeAt(state.current.model.root, path);
+    const li = btn.closest("li");
+    if (btn.hasAttribute("data-xml-tag")){
+      openForm(li, inlineForm([{name:"name", label:t("tagName"), value:node.tag}], (data)=>{
+        const name = data.name.trim();
+        if (!validXmlName(name)){ toast(t("nameRequired")); return false; }
+        return commitEdit(m=>{ xmlNodeAt(m.root, path).tag = name; });
+      }));
+    } else if (btn.hasAttribute("data-xml-text")){
+      openForm(li, inlineForm([{name:"value", label:t("newValue"), value:node.text}], (data)=>
+        commitEdit(m=>{ xmlNodeAt(m.root, path).text = data.value; })));
+    } else if (btn.hasAttribute("data-xml-attr-value")){
+      const attr = btn.dataset.attr;
+      openForm(li, inlineForm([{name:"value", label:"@"+attr, value:node.attrs[attr]}], (data)=>
+        commitEdit(m=>{ xmlNodeAt(m.root, path).attrs[attr] = data.value; })));
+    } else if (btn.hasAttribute("data-xml-attr-name")){
+      const attr = btn.dataset.attr;
+      openForm(li, inlineForm([{name:"name", label:t("newKey"), value:attr}], (data)=>{
+        const name = data.name.trim();
+        if (!validXmlName(name) || (name !== attr && name in node.attrs)){
+          toast(t("nameRequired")); return false;
+        }
+        return commitEdit(m=>{
+          const n = xmlNodeAt(m.root, path), rebuilt = {};
+          for (const [k,v] of Object.entries(n.attrs)) rebuilt[k === attr ? name : k] = v;
+          n.attrs = rebuilt;
+        });
+      }));
+    } else if (btn.hasAttribute("data-xml-attr-del")){
+      const attr = btn.dataset.attr;
+      commitEdit(m=>{ delete xmlNodeAt(m.root, path).attrs[attr]; });
+    } else if (btn.hasAttribute("data-xml-add-child")){
+      openForm(li, inlineForm([
+        {name:"name", label:t("tagName"), value:""},
+        {name:"value", label:t("newValue"), value:""},
+      ], (data)=>{
+        const name = data.name.trim();
+        if (!validXmlName(name)){ toast(t("nameRequired")); return false; }
+        return commitEdit(m=>{
+          xmlNodeAt(m.root, path).children.push(
+            {tag:name, attrs:{}, children:[], text:data.value});
+        });
+      }));
+    } else if (btn.hasAttribute("data-xml-add-attr")){
+      openForm(li, inlineForm([
+        {name:"name", label:t("newKey"), value:""},
+        {name:"value", label:t("newValue"), value:""},
+      ], (data)=>{
+        const name = data.name.trim();
+        if (!validXmlName(name) || name in node.attrs){
+          toast(t("nameRequired")); return false;
+        }
+        return commitEdit(m=>{ xmlNodeAt(m.root, path).attrs[name] = data.value; });
+      }));
+    } else if (btn.hasAttribute("data-xml-del")){
+      commitEdit(m=>{
+        const parent = xmlNodeAt(m.root, path.slice(0,-1));
+        parent.children.splice(path[path.length-1], 1);
+      });
+    }
   });
   panel.querySelectorAll("[data-act]").forEach(b=>b.addEventListener("click",()=>{
     const open = b.dataset.act === "expand";
@@ -1581,7 +2507,8 @@ function mermaidTree(value, name){
   })(value, "    ");
   return lines.join("\n");
 }
-function renderJSON(name, value){
+function renderJSON(name, model){
+  const value = model.value;
   const s = jsonStats(value);
   $("#statRow").innerHTML =
     statCard(fmtNum(s.nodes), t("nodes")) +
@@ -1593,7 +2520,8 @@ function renderJSON(name, value){
   const arr = findObjectArray(value);
   if (arr){
     const {headers, records} = objectArrayTable(arr);
-    body.appendChild(makeTablePanel(t("arrayTable"), headers, records));
+    body.appendChild(makeTablePanel(t("arrayTable"), headers, records,
+      {edit: objectArrayEdit("json-array", arr)}));
   }
   body.appendChild(summaryPanel([
     [t("nodes"), fmtNum(s.nodes)], [t("depth"), fmtNum(s.depth)],
@@ -1605,7 +2533,77 @@ function renderJSON(name, value){
     exportBtn(t("exportMd"), ()=>download(baseName(name)+".md", valueToMarkdown(value, baseName(name)), "text/markdown"))
   );
 }
-function renderXML(name, root){
+
+function xmlRepeatedEdit(repeated){
+  const {nodes, parent, tag} = repeated;
+  const childOf = (node, header) => node.children.find(c=>c.tag === header);
+  return {
+    key: "xml-repeated",
+    cellEditable: (record, header, row) => {
+      if (header.startsWith("@") || header === "#text") return true;
+      const child = childOf(nodes[row], header);
+      return !child || child.children.length === 0;
+    },
+    onCell: (record, header, value, row) => commitEdit(()=>{
+      const node = nodes[row];
+      if (header.startsWith("@")) node.attrs[header.slice(1)] = value;
+      else if (header === "#text") node.text = value;
+      else {
+        let child = childOf(node, header);
+        if (!child){ child = {tag:header, attrs:{}, children:[], text:""}; node.children.push(child); }
+        child.text = value;
+      }
+    }),
+    onRename: (oldName, newName) => {
+      const wasAttr = oldName.startsWith("@"), isAttr = newName.startsWith("@");
+      const bare = isAttr ? newName.slice(1) : newName;
+      if (wasAttr !== isAttr || !validXmlName(bare)){ toast(t("nameRequired")); return false; }
+      return commitEdit(()=>{
+        for (const node of nodes){
+          if (wasAttr){
+            const rebuilt = {};
+            for (const [k,v] of Object.entries(node.attrs))
+              rebuilt[k === oldName.slice(1) ? bare : k] = v;
+            node.attrs = rebuilt;
+          } else for (const c of node.children) if (c.tag === oldName) c.tag = bare;
+        }
+      });
+    },
+    onAddRow: () => commitEdit(()=>{
+      const node = {tag, attrs:{}, children:[], text:""};
+      for (const h of repeated.headers){
+        if (h.startsWith("@")) node.attrs[h.slice(1)] = "";
+        else if (h !== "#text") node.children.push({tag:h, attrs:{}, children:[], text:""});
+      }
+      parent.children.push(node);
+    }),
+    onDeleteRow: (record, row) => commitEdit(()=>{
+      const idx = parent.children.indexOf(nodes[row]);
+      if (idx >= 0) parent.children.splice(idx, 1);
+    }),
+    onAddColumn: (name) => {
+      const isAttr = name.startsWith("@");
+      const bare = isAttr ? name.slice(1) : name;
+      if (!validXmlName(bare)){ toast(t("nameRequired")); return false; }
+      return commitEdit(()=>{
+        for (const node of nodes){
+          if (isAttr) node.attrs[bare] = "";
+          else if (!childOf(node, bare))
+            node.children.push({tag:bare, attrs:{}, children:[], text:""});
+        }
+      });
+    },
+    onDeleteColumn: (header) => commitEdit(()=>{
+      for (const node of nodes){
+        if (header.startsWith("@")) delete node.attrs[header.slice(1)];
+        else if (header === "#text") node.text = "";
+        else node.children = node.children.filter(c=>c.tag !== header);
+      }
+    }),
+  };
+}
+function renderXML(name, model){
+  const root = model.root;
   const s = xmlStats(root);
   const value = xmlToValue(root);
   $("#statRow").innerHTML =
@@ -1614,10 +2612,11 @@ function renderXML(name, root){
     statCard(fmtNum(s.depth), t("depth")) +
     statCard("<"+root.tag+">", t("rootEl"));
   const body = $("#resultBody"); body.innerHTML = "";
-  body.appendChild(makeTreePanel(value, root.tag));
+  body.appendChild(makeXmlTreePanel(root));
   const repeated = xmlRepeatedTable(root);
   if (repeated)
-    body.appendChild(makeTablePanel(`${t("repeatedTable")} — <${repeated.tag}>`, repeated.headers, repeated.records));
+    body.appendChild(makeTablePanel(`${t("repeatedTable")} — <${repeated.tag}>`,
+      repeated.headers, repeated.records, {edit: xmlRepeatedEdit(repeated)}));
   body.appendChild(summaryPanel([
     [t("elements"), fmtNum(s.elements)], [t("attributes"), fmtNum(s.attributes)],
     [t("depth"), fmtNum(s.depth)], [t("rootEl"), `<${root.tag}>`],
@@ -1628,7 +2627,8 @@ function renderXML(name, root){
     exportBtn(t("exportMd"), ()=>download(baseName(name)+".md", valueToMarkdown(value, root.tag), "text/markdown"))
   );
 }
-function renderYAML(name, value){
+function renderYAML(name, model){
+  const value = model.value;
   const s = jsonStats(value);
   $("#statRow").innerHTML =
     statCard(fmtNum(s.nodes), t("nodes")) +
@@ -1640,7 +2640,8 @@ function renderYAML(name, value){
   const arr = findObjectArray(value);
   if (arr){
     const {headers, records} = objectArrayTable(arr);
-    body.appendChild(makeTablePanel(t("arrayTable"), headers, records));
+    body.appendChild(makeTablePanel(t("arrayTable"), headers, records,
+      {edit: objectArrayEdit("yaml-array", arr)}));
   }
   body.appendChild(summaryPanel([
     [t("nodes"), fmtNum(s.nodes)], [t("depth"), fmtNum(s.depth)],
@@ -1654,14 +2655,15 @@ function renderYAML(name, value){
 }
 
 /* ================= documents (Markdown / HTML / PDF) ================= */
-function tablesPanel(tables){
+function tablesPanel(tables, editForTable){
   const panel = makePanel("table", t("extractedTables"), `<div class="panel-body"></div>`);
   const host = panel.querySelector(".panel-body");
   tables.forEach((tb, idx)=>{
     const sub = document.createElement("div");
     sub.className = "sub-table";
     sub.innerHTML = `<h4 class="mono">${esc(t("table"))} ${idx+1}</h4>`;
-    const inner = makeTablePanel("", tb.headers, tb.records);
+    const inner = makeTablePanel("", tb.headers, tb.records,
+      editForTable ? {edit: editForTable(tb, idx)} : {});
     inner.classList.add("panel-nested");
     inner.querySelector(".panel-head").remove();
     sub.appendChild(inner);
@@ -1687,7 +2689,54 @@ function docSummaryMd(name, doc){
   }
   return lines.join("\n");
 }
-function renderMarkdown(name, text){
+
+function markdownTableEdit(tb, idx){
+  const apply = (mutate) => {
+    const copy = {headers:[...tb.headers], records:tb.records.map(r=>({...r}))};
+    mutate(copy);
+    return commitEdit(m=>{
+      const lines = m.text.replace(/\r\n?/g,"\n").split("\n");
+      const replacement = tableToMd(copy.headers, copy.records).split("\n");
+      lines.splice(tb.start, tb.end - tb.start + 1, ...replacement);
+      m.text = lines.join("\n");
+    });
+  };
+  const plain = plainTableEdit(`md-table-${idx}`, ()=>null);
+  return {
+    key: `md-table-${idx}`,
+    onCell: (record, header, value, row) =>
+      apply(copy=>{ copy.records[row][header] = value; }),
+    onRename: (oldName, newName) => apply(copy=>{
+      copy.headers = copy.headers.map(h=>h === oldName ? newName : h);
+      for (const r of copy.records){ r[newName] = r[oldName]; delete r[oldName]; }
+    }),
+    onAddRow: () => apply(copy=>{
+      const r = {}; copy.headers.forEach(h=>r[h] = ""); copy.records.push(r);
+    }),
+    onDeleteRow: (record, row) => apply(copy=>{ copy.records.splice(row, 1); }),
+    onAddColumn: (name) => apply(copy=>{
+      copy.headers.push(name); copy.records.forEach(r=>r[name] = "");
+    }),
+    onDeleteColumn: (header) => apply(copy=>{
+      copy.headers = copy.headers.filter(h=>h !== header);
+      copy.records.forEach(r=>delete r[header]);
+    }),
+  };
+}
+function htmlTableEdit(idx){
+  const apply = (op) => commitEdit(m=>{ m.text = htmlEditTable(m.text, idx, op); });
+  return {
+    key: `html-table-${idx}`,
+    onCell: (record, header, value, row, col) => apply({type:"cell", row, col, value}),
+    onRename: (oldName, newName, col) => apply({type:"header", col, value:newName}),
+    onAddRow: () => apply({type:"addRow"}),
+    onDeleteRow: (record, row) => apply({type:"deleteRow", row}),
+    onAddColumn: (name) => apply({type:"addColumn", name}),
+    onDeleteColumn: (header, col) => apply({type:"deleteColumn", col}),
+  };
+}
+function renderMarkdown(name, model){
+  const text = model.text;
   const doc = parseMarkdown(text);
   $("#statRow").innerHTML =
     statCard(fmtNum(doc.headings.length), t("headings")) +
@@ -1696,20 +2745,23 @@ function renderMarkdown(name, text){
     statCard(fmtNum(doc.words), t("words"));
   const body = $("#resultBody"); body.innerHTML = "";
   if (doc.headings.length) body.appendChild(outlinePanel(doc.headings));
-  if (doc.tables.length) body.appendChild(tablesPanel(doc.tables));
+  if (doc.tables.length)
+    body.appendChild(tablesPanel(doc.tables, (tb, idx)=>markdownTableEdit(tb, idx)));
   body.appendChild(summaryPanel([
     [t("headings"), fmtNum(doc.headings.length)], [t("tables"), fmtNum(doc.tables.length)],
     [t("links"), fmtNum(doc.links.length)], [t("images"), fmtNum(doc.images.length)],
     [t("codeBlocks"), fmtNum(doc.codeBlocks)], [t("lines"), fmtNum(doc.lines)],
     [t("words"), fmtNum(doc.words)], [t("characters"), fmtNum(doc.characters)],
   ]));
+  body.appendChild(makeSourcePanel());
   const bar = $("#exportBar"); bar.innerHTML = "";
   bar.append(
     exportBtn(t("exportMd"), ()=>download(baseName(name)+"-summary.md", docSummaryMd(name, doc), "text/markdown")),
     exportBtn(t("copyMermaid"), ()=>copyText(mermaidOutline(doc.headings, baseName(name))))
   );
 }
-function renderHTML(name, text){
+function renderHTML(name, model){
+  const text = model.text;
   const doc = parseHTML(text);
   $("#statRow").innerHTML =
     statCard(fmtNum(doc.headings.length), t("headings")) +
@@ -1718,7 +2770,8 @@ function renderHTML(name, text){
     statCard(fmtNum(doc.images.length), t("images"));
   const body = $("#resultBody"); body.innerHTML = "";
   if (doc.headings.length) body.appendChild(outlinePanel(doc.headings));
-  if (doc.tables.length) body.appendChild(tablesPanel(doc.tables));
+  if (doc.tables.length)
+    body.appendChild(tablesPanel(doc.tables, (tb, idx)=>htmlTableEdit(idx)));
   const linkList = doc.links.length
     ? `<ul class="link-list">${doc.links.slice(0,50).map(l=>`<li dir="ltr">${esc(l.href)}</li>`).join("")}</ul>` : "";
   body.appendChild(summaryPanel([
@@ -1727,13 +2780,15 @@ function renderHTML(name, text){
     [t("links"), fmtNum(doc.links.length)], [t("images"), fmtNum(doc.images.length)],
     [t("words"), fmtNum(doc.words)], [t("lines"), fmtNum(doc.lines)],
   ], linkList));
+  body.appendChild(makeSourcePanel());
   const bar = $("#exportBar"); bar.innerHTML = "";
   bar.append(
     exportBtn(t("exportMd"), ()=>download(baseName(name)+".md", docSummaryMd(name, doc), "text/markdown")),
     exportBtn(t("copyMermaid"), ()=>copyText(mermaidOutline(doc.headings, baseName(name))))
   );
 }
-function renderPDF(name, analysis){
+function renderPDF(name, model){
+  const analysis = model.analysis;
   $("#statRow").innerHTML =
     statCard(fmtNum(analysis.pageCount), t("pages")) +
     statCard(fmtNum(analysis.words), t("words")) +
@@ -1763,8 +2818,14 @@ function renderPDF(name, analysis){
 }
 
 /* ================= log ================= */
-function renderLog(name, text){
-  const log = parseLog(text);
+function renderLog(name, model){
+  const entries = model.entries;
+  const counts = {};
+  for (const e of entries) if (e.level) counts[e.level] = (counts[e.level] || 0) + 1;
+  const log = {entries, counts,
+    errors: (counts.ERROR||0) + (counts.FATAL||0) + (counts.CRITICAL||0),
+    warnings: counts.WARN || 0,
+    lines: entries.length, levels: Object.keys(counts).length};
   $("#statRow").innerHTML =
     statCard(fmtNum(log.lines), t("lines")) +
     statCard(fmtNum(log.errors), t("errors")) +
@@ -1773,10 +2834,26 @@ function renderLog(name, text){
   const body = $("#resultBody"); body.innerHTML = "";
   const headers = [t("time"), t("level"), t("message")];
   const records = log.entries.map(e=>({[headers[0]]:e.time, [headers[1]]:e.level, [headers[2]]:e.message}));
+  const logFields = ["time", "level", "message"];
   body.appendChild(makeTablePanel(t("logEntries"), headers, records, {
     search:true,
     rowClass:(r)=> /ERROR|FATAL|CRITICAL/.test(r[headers[1]]) ? "row-error"
                  : r[headers[1]] === "WARN" ? "row-warn" : "",
+    edit: {
+      key: "log-table",
+      onCell: (record, header, value, row, col) => {
+        if (col === 1){
+          const level = value.trim().toUpperCase();
+          if (level && !LOG_LEVELS.includes(level)){ toast(t("levelInvalid")); return false; }
+          return commitEdit(m=>{ m.entries[row].level = level === "WARNING" ? "WARN" : level; });
+        }
+        return commitEdit(m=>{ m.entries[row][logFields[col]] = value; });
+      },
+      onAddRow: () => commitEdit(m=>{
+        m.entries.push({time:"", level:"INFO", message:""});
+      }),
+      onDeleteRow: (record, row) => commitEdit(m=>{ m.entries.splice(row, 1); }),
+    },
   }));
   const order = ["TRACE","DEBUG","INFO","WARN","ERROR","FATAL","CRITICAL"];
   const present = order.filter(l=>log.counts[l]);
@@ -1804,9 +2881,10 @@ function renderLog(name, text){
 }
 
 /* ================= INI / ENV ================= */
-function renderINI(name, text){
-  const ini = parseINI(text);
-  if (!ini.entries.length) throw new Error("no config entries");
+function renderINI(name, model){
+  const ini = {entries: model.entries,
+    sections: [...new Set(model.entries.map(e=>e.section))],
+    masked: model.entries.filter(e=>e.masked).length};
   $("#statRow").innerHTML =
     statCard(fmtNum(ini.sections.filter(Boolean).length), t("sections")) +
     statCard(fmtNum(ini.entries.length), t("keys")) +
@@ -1817,7 +2895,29 @@ function renderINI(name, text){
   const records = ini.entries.map(e=>({
     [headers[0]]: e.section || "—", [headers[1]]: e.key, [headers[2]]: maskValue(e.key, e.value),
   }));
-  body.appendChild(makeTablePanel(t("configEntries"), headers, records, {search:true}));
+  const iniFields = ["section", "key", "value"];
+  body.appendChild(makeTablePanel(t("configEntries"), headers, records, {
+    search:true,
+    edit: {
+      key: "ini-table",
+      cellEditValue: (record, header, row, col) =>
+        col === 2 && ini.entries[row].masked ? "" : record[header],
+      cellPlaceholder: (record, header, row, col) =>
+        col === 2 && ini.entries[row].masked ? t("maskedEditHint") : undefined,
+      onCell: (record, header, value, row, col) => commitEdit(m=>{
+        const entry = m.entries[row];
+        if (col === 2){
+          if (entry.masked && value === "") return; // keep current secret
+          entry.value = value;
+        } else entry[iniFields[col]] = value;
+        entry.masked = isSecretKey(entry.key) && entry.value !== "";
+      }),
+      onAddRow: () => commitEdit(m=>{
+        m.entries.push({section:"", key:"new_key", value:"", masked:false});
+      }),
+      onDeleteRow: (record, row) => commitEdit(m=>{ m.entries.splice(row, 1); }),
+    },
+  }));
   body.appendChild(summaryPanel([
     [t("sections"), ini.sections.filter(Boolean).join(", ") || "—"],
     [t("keys"), fmtNum(ini.entries.length)],
@@ -1847,6 +2947,9 @@ function renderText(name, text, note){
   if (headings.length) body.appendChild(outlinePanel(headings));
   body.appendChild(makePanel("summary", t("preview"),
     `<pre class="raw" dir="auto">${esc(text.slice(0,20000))}</pre>`));
+  if (state.current?.model && typeof state.current.model.text === "string" &&
+      state.current.format === "text")
+    body.appendChild(makeSourcePanel());
   const bar = $("#exportBar"); bar.innerHTML = "";
   bar.append(exportBtn(t("exportMd"), ()=>{
     const md = [`# ${baseName(name)}`, "",
@@ -1857,54 +2960,55 @@ function renderText(name, text, note){
 }
 
 /* ================= flow ================= */
-function renderResult(current, pushRecent = true){
+function renderResult(current, pushRecent = true, opts = {}){
   state.current = current;
   const {name, format, text, size} = current;
   landingEl().hidden = true; resultEl().hidden = false;
   $("#fileName").textContent = name;
   $("#fileMeta").textContent = `${format.toUpperCase()} · ${fmtNum(size)} B`;
-  window.scrollTo({top:0});
+  if (!opts.preserveScroll) window.scrollTo({top:0});
   try{
+    initEditing(current);
+    const model = current.model;
     if (format === "csv" || format === "xlsx"){
-      const {headers, records} = current.table ||
-        rowsToTable(parseDelimited(text, detectDelimiter(text)));
-      if (!records.length) throw new Error("empty");
-      renderTabular(name, headers, records);
+      if (!model.records.length) throw new Error("empty");
+      renderTabular(name, model);
     } else if (format === "sql"){
-      const tables = parseSQL(text);
-      if (!tables.length) throw new Error("no tables");
-      renderSQL(name, tables);
+      renderSQL(name, model);
     } else if (format === "json"){
-      renderJSON(name, parseJSONValue(text));
+      renderJSON(name, model);
     } else if (format === "xml"){
-      renderXML(name, parseXML(text));
+      renderXML(name, model);
     } else if (format === "yaml"){
-      renderYAML(name, parseYAML(text));
+      renderYAML(name, model);
     } else if (format === "markdown"){
-      renderMarkdown(name, text);
+      renderMarkdown(name, model);
     } else if (format === "html"){
-      renderHTML(name, text);
+      renderHTML(name, model);
     } else if (format === "log"){
-      renderLog(name, text);
+      renderLog(name, model);
     } else if (format === "ini"){
-      renderINI(name, text);
+      renderINI(name, model);
     } else if (format === "pdf"){
-      if (!current.pdf) throw new Error("pdf not extracted");
-      renderPDF(name, current.pdf);
+      if (!model.analysis) throw new Error("pdf not extracted");
+      renderPDF(name, model);
     } else {
-      renderText(name, text, format === "text" ? t("unknownNote") : null);
+      renderText(name, model.text, format === "text" ? t("unknownNote") : null);
     }
   }catch(e){
     // Wrong From choice or mislabelled extension: retry once with the
     // format the content actually looks like, instead of a dead summary.
     const detected = text ? sniffFormat(text) : "text";
     if (!current.retried && detected !== format && detected !== "text"){
-      renderResult({...current, format:detected, retried:true}, pushRecent);
+      const {model, originalSnapshot, undoStack, dirty, ...rest} = current;
+      renderResult({...rest, format:detected, retried:true}, pushRecent, opts);
       return;
     }
+    current.model = null;
     if (format === "pdf") toast(t("pdfError"));
     renderText(name, text || "", t("parseError"));
   }
+  renderEditBar();
   applyChosenOutput();
   if (pushRecent && !state.recent.some(r=>r.name===name && r.size===size)){
     state.recent.unshift(current);
@@ -2049,6 +3153,7 @@ function renderRecent(){
 }
 function goHome(){
   state.current = null;
+  state.editingPanels.clear();
   resultEl().hidden = true; landingEl().hidden = false;
   window.scrollTo({top:0});
 }
@@ -2097,6 +3202,13 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
   });
 
   $("#backBtn").addEventListener("click", goHome);
+  document.addEventListener("keydown", e=>{
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey){
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (state.current?.undoStack?.length){ e.preventDefault(); undoEdit(); }
+    }
+  });
   $("#brandHome").addEventListener("click", e=>{ e.preventDefault(); goHome(); });
 
   let dragDepth = 0;
