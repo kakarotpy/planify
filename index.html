@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Planify — any file, turned into a plan</title>
-<meta name="description" content="Drop any file — CSV, Excel, SQL, JSON, XML, YAML, Markdown, HTML, logs, INI, PDF — and Planify turns it into diagrams, tables, charts and outlines. Everything runs in your browser; your files never leave your device.">
+<meta name="description" content="Drop any file — CSV, Excel, SQL, JSON, XML, YAML, TOML, Markdown, HTML, logs, INI, calendar, contacts, subtitles, notebooks, HAR, GeoJSON, GPX, ZIP, DOCX, images, PDF — and Planify turns it into diagrams, tables, charts and outlines. Everything runs in your browser; your files never leave your device.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e3a5d'/%3E%3Cpath d='M8 24V8h7a6 6 0 0 1 0 12H8' fill='none' stroke='%23f5b942' stroke-width='3.4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=4">
+<link rel="stylesheet" href="assets/styles.css?v=5">
 </head>
 <body>
 <header class="topbar">
@@ -34,7 +34,7 @@
   <!-- ======= Landing / drop zone ======= -->
   <section id="landing">
     <div class="hero">
-      <p class="hero-kicker mono" data-i18n="heroKicker">CSV · EXCEL · SQL · JSON · XML · YAML · MARKDOWN · HTML · LOG · INI · PDF</p>
+      <p class="hero-kicker mono" data-i18n="heroKicker">CSV · EXCEL · SQL · JSON · XML · YAML · TOML · MARKDOWN · HTML · LOG · INI · ICS · VCF · SRT · IPYNB · HAR · GEOJSON · GPX · ZIP · DOCX · IMAGE · PDF</p>
       <h1 data-i18n-html="heroTitle">Drop a file.<br>Get the <em>plan</em>.</h1>
       <p class="hero-sub" data-i18n="heroSub">Planify reads messy files and redraws them as clean tables, entity diagrams, trees and charts — instantly, in your browser. Nothing is uploaded, ever.</p>
     </div>
@@ -104,6 +104,30 @@
         <h2><span class="fmt-tag mono">INI / ENV</span></h2>
         <p data-i18n="fmtIni">Sections and keys as a table — secret-looking values stay masked.</p>
       </article>
+      <article>
+        <h2><span class="fmt-tag mono">TOML</span></h2>
+        <p data-i18n="fmtToml">TOML tables and arrays of tables as a collapsible tree, like YAML.</p>
+      </article>
+      <article>
+        <h2><span class="fmt-tag mono">ICS · VCF</span></h2>
+        <p data-i18n="fmtCalendar">Calendar events and contacts as editable tables you can download back.</p>
+      </article>
+      <article>
+        <h2><span class="fmt-tag mono">SRT / VTT</span></h2>
+        <p data-i18n="fmtSubtitles">Subtitle cues with timings, durations chart and editable text.</p>
+      </article>
+      <article>
+        <h2><span class="fmt-tag mono">IPYNB · HAR</span></h2>
+        <p data-i18n="fmtNotebook">Notebook cells and HAR network requests as tables with outlines and charts.</p>
+      </article>
+      <article>
+        <h2><span class="fmt-tag mono">GEOJSON · GPX</span></h2>
+        <p data-i18n="fmtGeo">GeoJSON features and GPX tracks drawn on a simple map with a data table.</p>
+      </article>
+      <article>
+        <h2><span class="fmt-tag mono">ZIP · DOCX · IMAGE</span></h2>
+        <p data-i18n="fmtArchive">ZIP contents, DOCX text and image dimensions — read locally, nothing extracted to a server.</p>
+      </article>
     </div>
   </section>
 
@@ -135,7 +159,7 @@
 <dialog id="pasteDialog">
   <form method="dialog" class="paste-form">
     <h2 data-i18n="pasteTitle">Paste your content</h2>
-    <p data-i18n="pasteHint">CSV, SQL, JSON, XML, YAML, Markdown, HTML, logs, config or plain text — Planify detects the format.</p>
+    <p data-i18n="pasteHint">CSV, SQL, JSON, XML, YAML, TOML, Markdown, HTML, logs, config, calendar, contacts, subtitles or plain text — Planify detects the format.</p>
     <textarea id="pasteArea" rows="12" spellcheck="false" placeholder="id,name,price&#10;1,Widget,9.99"></textarea>
     <div class="paste-actions">
       <button class="btn" value="cancel" formnovalidate data-i18n="cancel">Cancel</button>
@@ -147,6 +171,6 @@
 <div class="drop-overlay" id="dropOverlay" hidden><p data-i18n="dropOverlay">Release to planify</p></div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="assets/app.js?v=4"></script>
+<script src="assets/app.js?v=5"></script>
 </body>
 </html>

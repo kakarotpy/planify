@@ -6,7 +6,7 @@ const I18N = {
 en:{
   brandTag:"any file → plan",
   privacyPill:"100% local — files never leave your device",
-  heroKicker:"CSV · EXCEL · SQL · JSON · XML · YAML · MARKDOWN · HTML · LOG · INI · PDF",
+  heroKicker:"CSV · EXCEL · SQL · JSON · XML · YAML · TOML · MARKDOWN · HTML · LOG · INI · ICS · VCF · SRT · IPYNB · HAR · GEOJSON · GPX · ZIP · DOCX · IMAGE · PDF",
   heroTitle:'Drop a file.<br>Get the <em>plan</em>.',
   heroSub:"Planify reads messy files and redraws them as clean tables, entity diagrams, trees and charts — instantly, in your browser. Nothing is uploaded, ever.",
   fromLabel:"FROM", toLabel:"TO",
@@ -19,6 +19,10 @@ en:{
   name_yaml:"YAML — config / data", name_markdown:"Markdown — document",
   name_html:"HTML — web page", name_log:"Log — app / server log",
   name_ini:"INI / ENV — config", name_pdf:"PDF — document", name_text:"Text — plain text",
+  name_toml:"TOML — config", name_ics:"ICS — calendar", name_vcf:"VCF — contacts",
+  name_subtitle:"SRT / VTT — subtitles", name_ipynb:"IPYNB — Jupyter notebook",
+  name_har:"HAR — network log", name_geojson:"GeoJSON — map data", name_gpx:"GPX — GPS track",
+  name_zip:"ZIP — archive", name_docx:"DOCX — Word document", name_image:"Image — PNG / JPG / GIF / WebP / SVG",
   out_auto:"Auto — best view", out_diagram:"Diagram", out_table:"Table",
   out_chart:"Chart", out_outline:"Outline", out_summary:"Summary",
   dropTitle:"Drag & drop your file anywhere",
@@ -32,16 +36,26 @@ en:{
   fmtDocs:"Headings outline, extracted tables, links and document stats.",
   fmtLog:"Timestamped entries as a table, level counts as a chart, errors highlighted.",
   fmtIni:"Sections and keys as a table — secret-looking values stay masked.",
+  fmtToml:"TOML tables and arrays of tables as a collapsible tree, like YAML.",
+  fmtCalendar:"Calendar events and contacts as editable tables you can download back.",
+  fmtSubtitles:"Subtitle cues with timings, durations chart and editable text.",
+  fmtNotebook:"Notebook cells and HAR network requests as tables with outlines and charts.",
+  fmtGeo:"GeoJSON features and GPX tracks drawn on a simple map with a data table.",
+  fmtArchive:"ZIP contents, DOCX text and image dimensions — read locally, nothing extracted to a server.",
   newFile:"New file",
   footerNote:"Runs entirely in your browser. Your files are never uploaded.",
   footerLicense:"Free for personal & noncommercial use · PolyForm Noncommercial 1.0.0",
   pasteTitle:"Paste your content",
-  pasteHint:"CSV, SQL, JSON, XML, YAML, Markdown, HTML, logs, config or plain text — Planify detects the format.",
+  pasteHint:"CSV, SQL, JSON, XML, YAML, TOML, Markdown, HTML, logs, config, calendar, contacts, subtitles or plain text — Planify detects the format.",
   cancel:"Cancel", convert:"Convert",
   dropOverlay:"Release to planify",
   sampleSales:"Sales data", sampleShop:"Shop database", sampleApi:"API response", sampleNotes:"Meeting notes",
   sampleCatalog:"Product catalog", sampleConfig:"App config", samplePage:"Web page",
   sampleLog:"Server log", sampleSettings:"Settings file", samplePdf:"Report PDF",
+  sampleToml:"Project config", sampleCalendar:"Team calendar", sampleContacts:"Contacts",
+  sampleSubtitles:"Subtitles", sampleNotebook:"Notebook", sampleHar:"Network log",
+  sampleGeo:"Store map", sampleGpx:"Hike track", sampleArchive:"Project archive",
+  sampleDocument:"Word report", sampleImage:"Logo image",
   rows:"Rows", columns:"Columns", numericCols:"Numeric columns", emptyCells:"Empty cells",
   tables:"Tables", relationships:"Relationships", totalColumns:"Columns",
   nodes:"Nodes", depth:"Max depth", keys:"Keys", arrays:"Arrays",
@@ -95,12 +109,37 @@ en:{
   maskedEditHint:"Leave blank to keep the current secret value.",
   levelInvalid:"Level must be TRACE, DEBUG, INFO, WARN, ERROR, FATAL or CRITICAL.",
   nameRequired:"A name is required and must be unique here.",
+  events:"Events", allDay:"All-day", locations:"Locations", contacts:"Contacts",
+  cues:"Cues", cueText:"Text", cueDurations:"Cue durations (seconds)", duration:"Duration",
+  cells:"Cells", codeCells:"Code cells", markdownCells:"Markdown cells", cellType:"Cell type",
+  cellSource:"Source", outputs:"Outputs", kernel:"Kernel", language:"Language",
+  requests:"Requests", method:"Method", url:"URL", statusCode:"Status", timeMs:"Time (ms)",
+  sizeBytes:"Size (bytes)", contentType:"Content type", statusChart:"Requests by status",
+  totalTime:"Total time", totalSize:"Total size", creator:"Created by",
+  features:"Features", coordinates:"Coordinates", geometryTypes:"Geometry types",
+  geometry:"Geometry", longitude:"Longitude", latitude:"Latitude", bbox:"Bounding box",
+  mapPreview:"Map", noCoordinates:"No coordinates to draw.",
+  waypoints:"Waypoints", trackPoints:"Track points", distance:"Distance",
+  maxElevation:"Max elevation", elevation:"Elevation",
+  files:"Files", folders:"Folders", savedSpace:"Space saved", compressed:"Compressed (bytes)",
+  modified:"Modified", filePath:"Path", archiveContents:"Archive contents", sizeByType:"Size by file type",
+  paragraphs:"Paragraphs", dimensions:"Dimensions", width:"Width", height:"Height",
+  aspectRatio:"Aspect ratio", formatLabel:"Format", colorInfo:"Color", frames:"Frames",
+  imagePreview:"Preview", metadata:"Metadata", palette:"Palette",
+  colName:"Name", phone:"Phone", email:"Email", org:"Organization", jobTitle:"Job title",
+  address:"Address", eventTitle:"Event", start:"Start", end:"End", location:"Location",
+  description:"Description", status:"Status",
+  readOnlyNote:"Read-only preview — the original file is not changed.",
+  downloadSummary:"Download summary",
+  archiveNote:"Listing only: files inside the archive are not extracted or changed. Download gives this listing as CSV.",
+  docxNote:"Text, headings and tables are read from the document locally. The preview is read-only; download gives the extracted text.",
+  imageNote:"Dimensions and metadata are read from the image header locally. The preview is read-only.",
   langBtn:"العربية",
 },
 ar:{
   brandTag:"أي ملف ← مخطط",
   privacyPill:"محلي 100% — ملفاتك لا تغادر جهازك",
-  heroKicker:"CSV · إكسل · SQL · JSON · XML · YAML · ماركداون · HTML · سجلات · INI · PDF",
+  heroKicker:"CSV · إكسل · SQL · JSON · XML · YAML · TOML · ماركداون · HTML · سجلات · INI · تقويم · جهات اتصال · ترجمة · دفاتر · شبكة · خرائط · أرشيف · مستندات · صور · PDF",
   heroTitle:'أسقط ملفاً.<br>وخذ <em>المخطط</em>.',
   heroSub:"يقرأ Planify الملفات المبعثرة ويعيد رسمها جداول نظيفة ومخططات كيانات وأشجاراً ورسوماً — فوراً داخل متصفحك. لا يُرفع أي شيء أبداً.",
   fromLabel:"من", toLabel:"إلى",
@@ -113,6 +152,10 @@ ar:{
   name_yaml:"YAML — إعدادات / بيانات", name_markdown:"ماركداون — مستند",
   name_html:"HTML — صفحة ويب", name_log:"سجل — تطبيق / خادم",
   name_ini:"INI / ENV — إعدادات", name_pdf:"PDF — مستند", name_text:"نص — نص عادي",
+  name_toml:"TOML — إعدادات", name_ics:"ICS — تقويم", name_vcf:"VCF — جهات اتصال",
+  name_subtitle:"SRT / VTT — ترجمة", name_ipynb:"IPYNB — دفتر Jupyter",
+  name_har:"HAR — سجل شبكة", name_geojson:"GeoJSON — بيانات خريطة", name_gpx:"GPX — مسار GPS",
+  name_zip:"ZIP — أرشيف", name_docx:"DOCX — مستند Word", name_image:"صورة — PNG / JPG / GIF / WebP / SVG",
   out_auto:"تلقائي — أفضل عرض", out_diagram:"المخطط", out_table:"الجدول",
   out_chart:"الرسم", out_outline:"المخطط العام", out_summary:"الملخص",
   dropTitle:"اسحب ملفك وأفلته في أي مكان",
@@ -126,16 +169,26 @@ ar:{
   fmtDocs:"مخطط عناوين، جداول مستخرجة، روابط وإحصاءات المستند.",
   fmtLog:"إدخالات مؤرخة كجدول، عدّ المستويات كرسم، والأخطاء مميزة.",
   fmtIni:"الأقسام والمفاتيح كجدول — القيم الشبيهة بالأسرار تبقى مقنّعة.",
+  fmtToml:"جداول TOML ومصفوفات جداوله كشجرة قابلة للطي، مثل YAML.",
+  fmtCalendar:"أحداث التقويم وجهات الاتصال كجداول قابلة للتحرير والتنزيل.",
+  fmtSubtitles:"مقاطع الترجمة بتوقيتاتها ورسم لمددها ونص قابل للتحرير.",
+  fmtNotebook:"خلايا الدفاتر وطلبات الشبكة كجداول مع مخططات ورسوم.",
+  fmtGeo:"معالم GeoJSON ومسارات GPX مرسومة على خريطة بسيطة مع جدول بيانات.",
+  fmtArchive:"محتويات ZIP ونص DOCX وأبعاد الصور — تُقرأ محلياً ولا يُستخرج شيء إلى خادم.",
   newFile:"ملف جديد",
   footerNote:"يعمل بالكامل داخل متصفحك. ملفاتك لا تُرفع أبداً.",
   footerLicense:"مجاني للاستخدام الشخصي وغير التجاري · PolyForm Noncommercial 1.0.0",
   pasteTitle:"الصق المحتوى",
-  pasteHint:"CSV أو SQL أو JSON أو XML أو YAML أو ماركداون أو HTML أو سجلات أو إعدادات أو نص عادي — يكتشف Planify الصيغة تلقائياً.",
+  pasteHint:"CSV أو SQL أو JSON أو XML أو YAML أو TOML أو ماركداون أو HTML أو سجلات أو إعدادات أو تقويم أو جهات اتصال أو ترجمة أو نص عادي — يكتشف Planify الصيغة تلقائياً.",
   cancel:"إلغاء", convert:"حوّل",
   dropOverlay:"أفلت ليبدأ التحويل",
   sampleSales:"بيانات مبيعات", sampleShop:"قاعدة متجر", sampleApi:"رد API", sampleNotes:"ملاحظات اجتماع",
   sampleCatalog:"كتالوج منتجات", sampleConfig:"إعدادات تطبيق", samplePage:"صفحة ويب",
   sampleLog:"سجل خادم", sampleSettings:"ملف إعدادات", samplePdf:"تقرير PDF",
+  sampleToml:"إعدادات مشروع", sampleCalendar:"تقويم فريق", sampleContacts:"جهات اتصال",
+  sampleSubtitles:"ترجمة", sampleNotebook:"دفتر", sampleHar:"سجل شبكة",
+  sampleGeo:"خريطة متاجر", sampleGpx:"مسار مشي", sampleArchive:"أرشيف مشروع",
+  sampleDocument:"تقرير Word", sampleImage:"صورة شعار",
   rows:"الصفوف", columns:"الأعمدة", numericCols:"أعمدة رقمية", emptyCells:"خلايا فارغة",
   tables:"الجداول", relationships:"العلاقات", totalColumns:"الأعمدة",
   nodes:"العقد", depth:"أقصى عمق", keys:"المفاتيح", arrays:"المصفوفات",
@@ -189,13 +242,38 @@ ar:{
   maskedEditHint:"اتركه فارغاً للإبقاء على القيمة السرية الحالية.",
   levelInvalid:"يجب أن يكون المستوى TRACE أو DEBUG أو INFO أو WARN أو ERROR أو FATAL أو CRITICAL.",
   nameRequired:"الاسم مطلوب ويجب أن يكون فريداً هنا.",
+  events:"الأحداث", allDay:"طوال اليوم", locations:"الأماكن", contacts:"جهات الاتصال",
+  cues:"المقاطع", cueText:"النص", cueDurations:"مدد المقاطع (ثوانٍ)", duration:"المدة",
+  cells:"الخلايا", codeCells:"خلايا الكود", markdownCells:"خلايا ماركداون", cellType:"نوع الخلية",
+  cellSource:"المصدر", outputs:"المخرجات", kernel:"النواة", language:"اللغة",
+  requests:"الطلبات", method:"الطريقة", url:"الرابط", statusCode:"الحالة", timeMs:"الوقت (ms)",
+  sizeBytes:"الحجم (بايت)", contentType:"نوع المحتوى", statusChart:"الطلبات حسب الحالة",
+  totalTime:"الوقت الكلي", totalSize:"الحجم الكلي", creator:"أُنشئ بواسطة",
+  features:"المعالم", coordinates:"الإحداثيات", geometryTypes:"أنواع الأشكال",
+  geometry:"الشكل", longitude:"خط الطول", latitude:"خط العرض", bbox:"الإطار المحيط",
+  mapPreview:"الخريطة", noCoordinates:"لا إحداثيات للرسم.",
+  waypoints:"نقاط الطريق", trackPoints:"نقاط المسار", distance:"المسافة",
+  maxElevation:"أقصى ارتفاع", elevation:"الارتفاع",
+  files:"الملفات", folders:"المجلدات", savedSpace:"المساحة الموفرة", compressed:"المضغوط (بايت)",
+  modified:"آخر تعديل", filePath:"المسار", archiveContents:"محتويات الأرشيف", sizeByType:"الحجم حسب نوع الملف",
+  paragraphs:"الفقرات", dimensions:"الأبعاد", width:"العرض", height:"الارتفاع",
+  aspectRatio:"نسبة العرض", formatLabel:"الصيغة", colorInfo:"اللون", frames:"الإطارات",
+  imagePreview:"معاينة", metadata:"البيانات الوصفية", palette:"الألوان",
+  colName:"الاسم", phone:"الهاتف", email:"البريد", org:"الجهة", jobTitle:"المسمى الوظيفي",
+  address:"العنوان", eventTitle:"الحدث", start:"البداية", end:"النهاية", location:"المكان",
+  description:"الوصف", status:"الحالة",
+  readOnlyNote:"معاينة للقراءة فقط — الملف الأصلي لا يتغير.",
+  downloadSummary:"تنزيل الملخص",
+  archiveNote:"قائمة فقط: الملفات داخل الأرشيف لا تُستخرج ولا تُعدّل. التنزيل يعطي هذه القائمة بصيغة CSV.",
+  docxNote:"يُقرأ النص والعناوين والجداول من المستند محلياً. المعاينة للقراءة فقط، والتنزيل يعطي النص المستخرج.",
+  imageNote:"تُقرأ الأبعاد والبيانات الوصفية من ترويسة الصورة محلياً. المعاينة للقراءة فقط.",
   langBtn:"English",
 }};
 let lang = (typeof localStorage !== "undefined" && localStorage.getItem("planify-lang")) || "en";
 const t = (k) => I18N[lang][k] ?? I18N.en[k] ?? k;
 
 /* ================= format / output compatibility ================= */
-const FORMATS = ["auto","csv","xlsx","sql","json","xml","yaml","markdown","html","log","ini","pdf","text"];
+const FORMATS = ["auto","csv","xlsx","sql","json","xml","yaml","toml","markdown","html","log","ini","ics","vcf","subtitle","ipynb","har","geojson","gpx","zip","docx","image","pdf","text"];
 const OUTPUTS = ["auto","diagram","table","chart","outline","summary"];
 const COMPAT = {
   auto:["diagram","table","chart","outline","summary"],
@@ -204,6 +282,13 @@ const COMPAT = {
   json:["diagram","table","summary"], xml:["diagram","table","summary"], yaml:["diagram","table","summary"],
   markdown:["outline","table","summary"], html:["outline","table","summary"], pdf:["outline","table","summary"],
   log:["table","chart","summary"], ini:["table","summary"], text:["outline","summary"],
+  toml:["diagram","table","summary"],
+  ics:["table","summary"], vcf:["table","summary"],
+  subtitle:["table","chart","summary"], ipynb:["outline","table","summary"],
+  har:["table","chart","summary"],
+  geojson:["diagram","table","summary"], gpx:["diagram","table","summary"],
+  zip:["table","chart","summary"], docx:["outline","table","summary"],
+  image:["diagram","table","summary"],
 };
 const compatibleOutputs = (format) => COMPAT[format] || COMPAT.text;
 
@@ -417,6 +502,196 @@ password = PLACEHOLDER-change-me
 from = no-reply@example.com
 api_key = PLACEHOLDER-not-a-real-key`},
 { id:"pdf", tag:"PDF", nameKey:"samplePdf", filename:"sample.pdf", file:"samples/sample.pdf" },
+{ id:"toml", tag:"TOML", nameKey:"sampleToml", filename:"pyproject.toml", content:
+`title = "Northwind Outfitters"
+version = "2.4.1"
+debug = false
+regions = ["NA", "EU", "MENA"]
+
+[server]
+host = "0.0.0.0"
+port = 8080
+workers = 4
+
+[database.pool]
+min = 2
+max = 20
+
+[[features]]
+name = "express-shipping"
+enabled = true
+
+[[features]]
+name = "gift-cards"
+enabled = false
+
+[limits]
+free_shipping_over = 75
+max_cart_items = 50`},
+{ id:"calendar", tag:"ICS", nameKey:"sampleCalendar", filename:"team-calendar.ics", content:
+`BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Planify//Sample//EN
+X-WR-CALNAME:Team calendar
+BEGIN:VEVENT
+UID:launch@northwind.example
+DTSTART:20261228T100000Z
+DTEND:20261228T113000Z
+SUMMARY:Winter sale launch
+LOCATION:Main office
+DESCRIPTION:Final check of prices and banners.
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:inventory@northwind.example
+DTSTART;VALUE=DATE:20261230
+DTEND;VALUE=DATE:20261231
+SUMMARY:Warehouse inventory
+LOCATION:Warehouse B
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:review@northwind.example
+DTSTART:20270104T140000Z
+DTEND:20270104T150000Z
+SUMMARY:Sales review
+LOCATION:Meeting room 2
+DESCRIPTION:Bring December numbers.
+STATUS:TENTATIVE
+END:VEVENT
+END:VCALENDAR`},
+{ id:"contacts", tag:"VCF", nameKey:"sampleContacts", filename:"contacts.vcf", content:
+`BEGIN:VCARD
+VERSION:3.0
+FN:Sara Haddad
+ORG:Northwind Outfitters
+TITLE:Marketing lead
+TEL:+213 555 010 101
+EMAIL:sara@example.com
+ADR:;;12 Market Street;Algiers;;;;
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Omar Benali
+ORG:Northwind Outfitters
+TITLE:Warehouse manager
+TEL:+213 555 010 102
+EMAIL:omar@example.com
+END:VCARD
+BEGIN:VCARD
+VERSION:3.0
+FN:Lina Cherif
+TITLE:Support lead
+TEL:+213 555 010 103
+EMAIL:lina@example.com
+URL:https://example.com/support
+END:VCARD`},
+{ id:"subtitles", tag:"SRT", nameKey:"sampleSubtitles", filename:"intro.srt", content:
+`1
+00:00:01,000 --> 00:00:03,500
+Welcome to the winter sale.
+
+2
+00:00:04,000 --> 00:00:06,800
+Up to forty percent off outdoor gear.
+
+3
+00:00:07,200 --> 00:00:10,000
+Free shipping on orders over seventy-five.
+
+4
+00:00:10,500 --> 00:00:13,000
+The offer ends on Sunday night.`},
+{ id:"notebook", tag:"IPYNB", nameKey:"sampleNotebook", filename:"sales-analysis.ipynb", content:
+JSON.stringify({
+  cells:[
+    {cell_type:"markdown",metadata:{},source:"# Sales analysis\n\nWeekly revenue by category."},
+    {cell_type:"code",metadata:{},execution_count:1,outputs:[{output_type:"stream",name:"stdout",text:"rows: 12\n"}],
+     source:"import csv\nrows = list(csv.DictReader(open('sales.csv')))\nprint('rows:', len(rows))"},
+    {cell_type:"markdown",metadata:{},source:"## Findings\n\nOutdoor gear leads in December."},
+    {cell_type:"code",metadata:{},execution_count:2,outputs:[],
+     source:"total = sum(float(r['revenue']) for r in rows)\nprint(total)"}
+  ],
+  metadata:{kernelspec:{display_name:"Python 3",language:"python",name:"python3"},
+            language_info:{name:"python",version:"3.12"}},
+  nbformat:4, nbformat_minor:5
+},null,2)},
+{ id:"har", tag:"HAR", nameKey:"sampleHar", filename:"network.har", content:
+JSON.stringify({log:{
+  version:"1.2",
+  creator:{name:"Browser DevTools",version:"1.0"},
+  pages:[{id:"page_1",title:"https://shop.example.com/"}],
+  entries:[
+    {time:142,request:{method:"GET",url:"https://shop.example.com/"},
+     response:{status:200,statusText:"OK",content:{size:18432,mimeType:"text/html"}}},
+    {time:38,request:{method:"GET",url:"https://shop.example.com/assets/app.css"},
+     response:{status:200,statusText:"OK",content:{size:9216,mimeType:"text/css"}}},
+    {time:96,request:{method:"GET",url:"https://shop.example.com/api/products"},
+     response:{status:200,statusText:"OK",content:{size:5120,mimeType:"application/json"}}},
+    {time:210,request:{method:"POST",url:"https://shop.example.com/api/cart"},
+     response:{status:201,statusText:"Created",content:{size:256,mimeType:"application/json"}}},
+    {time:64,request:{method:"GET",url:"https://shop.example.com/api/coupons/WINTER"},
+     response:{status:404,statusText:"Not Found",content:{size:128,mimeType:"application/json"}}}
+  ]
+}},null,2)},
+{ id:"geojson", tag:"GEO", nameKey:"sampleGeo", filename:"stores.geojson", content:
+JSON.stringify({type:"FeatureCollection",features:[
+  {type:"Feature",properties:{name:"Algiers store"},
+   geometry:{type:"Point",coordinates:[3.042,36.753]}},
+  {type:"Feature",properties:{name:"Oran store"},
+   geometry:{type:"Point",coordinates:[-0.634,35.697]}},
+  {type:"Feature",properties:{name:"Constantine store"},
+   geometry:{type:"Point",coordinates:[6.614,36.365]}},
+  {type:"Feature",properties:{name:"Delivery route"},
+   geometry:{type:"LineString",coordinates:[[3.042,36.753],[4.5,36.4],[6.614,36.365]]}}
+]},null,2)},
+{ id:"gpx", tag:"GPX", nameKey:"sampleGpx", filename:"morning-hike.gpx", content:
+`<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Planify sample" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>Morning hike</name></metadata>
+  <wpt lat="36.7530" lon="3.0420"><ele>120</ele><name>Trailhead</name></wpt>
+  <wpt lat="36.7600" lon="3.0550"><ele>340</ele><name>Lookout</name></wpt>
+  <trk><name>Morning hike</name><trkseg>
+    <trkpt lat="36.7530" lon="3.0420"><ele>120</ele><time>2026-12-24T07:00:00Z</time></trkpt>
+    <trkpt lat="36.7560" lon="3.0480"><ele>210</ele><time>2026-12-24T07:20:00Z</time></trkpt>
+    <trkpt lat="36.7600" lon="3.0550"><ele>340</ele><time>2026-12-24T07:45:00Z</time></trkpt>
+    <trkpt lat="36.7640" lon="3.0630"><ele>415</ele><time>2026-12-24T08:10:00Z</time></trkpt>
+  </trkseg></trk>
+</gpx>`},
+{ id:"archive", tag:"ZIP", nameKey:"sampleArchive", filename:"project.zip",
+  binary:()=>buildStoredZip([
+    {name:"README.md",content:"# Northwind storefront\n\nStatic shop pages and assets.\n"},
+    {name:"index.html",content:"<!DOCTYPE html>\n<title>Northwind Outfitters</title>\n<h1>Winter Sale</h1>\n"},
+    {name:"assets/styles.css",content:"body{font-family:sans-serif;margin:2rem}\n"},
+    {name:"assets/app.js",content:"console.log('storefront ready');\n"},
+    {name:"data/products.csv",content:"id,name,price\n1,Atlas Backpack,89\n2,Trail Shoes,129\n"},
+    {name:"docs/shipping.txt",content:"Free shipping on orders over 75.\n"},
+  ])},
+{ id:"document", tag:"DOCX", nameKey:"sampleDocument", filename:"quarterly-report.docx",
+  binary:()=>buildStoredZip([
+    {name:"[Content_Types].xml",content:'<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name:"docProps/core.xml",content:'<?xml version="1.0"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Quarterly Sales Report</dc:title><dc:creator>Northwind Outfitters</dc:creator></cp:coreProperties>'},
+    {name:"word/document.xml",content:'<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
+      '<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>Quarterly Sales Report</w:t></w:r></w:p>' +
+      '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Highlights</w:t></w:r></w:p>' +
+      '<w:p><w:r><w:t>Outdoor gear led the quarter, with the Atlas Backpack as the best seller.</w:t></w:r></w:p>' +
+      '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Top products</w:t></w:r></w:p>' +
+      '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>Product</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Units</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>Revenue</w:t></w:r></w:p></w:tc></w:tr>' +
+      '<w:tr><w:tc><w:p><w:r><w:t>Atlas Backpack</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>412</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>36668</w:t></w:r></w:p></w:tc></w:tr>' +
+      '<w:tr><w:tc><w:p><w:r><w:t>Trail Shoes</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>638</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>82302</w:t></w:r></w:p></w:tc></w:tr></w:tbl>' +
+      '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Outlook</w:t></w:r></w:p>' +
+      '<w:p><w:r><w:t>Free shipping stays available through the winter sale.</w:t></w:r></w:p>' +
+      '</w:body></w:document>'},
+  ])},
+{ id:"image", tag:"SVG", nameKey:"sampleImage", filename:"logo.svg", content:
+`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <title>Northwind Outfitters logo</title>
+  <rect width="640" height="400" fill="#0e3a5d"/>
+  <circle cx="320" cy="170" r="86" fill="none" stroke="#f5b942" stroke-width="14"/>
+  <path d="M250 250 L320 120 L390 250" fill="none" stroke="#fffdf6" stroke-width="14" stroke-linejoin="round"/>
+  <text x="320" y="330" text-anchor="middle" font-family="sans-serif" font-size="34" font-weight="700" fill="#fffdf6">NORTHWIND</text>
+</svg>`},
+
 ];
 
 /* ================= utils ================= */
@@ -1229,19 +1504,952 @@ function htmlEditTable(text, tableIdx, op){
   return text.slice(0, range.start) + html + text.slice(range.end);
 }
 
+
+/* ---- TOML: common subset (tables, arrays of tables, dotted keys,
+   strings, numbers, booleans, datetimes as text, arrays, inline tables) ---- */
+function parseTOML(text){
+  const s = String(text).replace(/^\uFEFF/, "");
+  let i = 0;
+  const err = (m) => { throw new Error("TOML: " + m); };
+  function skipSpaceAndComments(newlines){
+    while (i < s.length){
+      const c = s[i];
+      if (c === " " || c === "\t" || c === "\r" || (newlines && c === "\n")) i++;
+      else if (c === "#"){ while (i < s.length && s[i] !== "\n") i++; }
+      else break;
+    }
+  }
+  function parseKeyPart(){
+    skipSpaceAndComments(false);
+    const c = s[i];
+    if (c === '"' || c === "'"){
+      const v = parseString();
+      return v;
+    }
+    const m = s.slice(i).match(/^[A-Za-z0-9_-]+/);
+    if (!m) err("expected a key at " + i);
+    i += m[0].length;
+    return m[0];
+  }
+  function parseKeyPath(){
+    const parts = [parseKeyPart()];
+    for (;;){
+      skipSpaceAndComments(false);
+      if (s[i] !== ".") break;
+      i++;
+      parts.push(parseKeyPart());
+    }
+    return parts;
+  }
+  function parseString(){
+    const q = s[i];
+    if (s.startsWith(q.repeat(3), i)){
+      const end = s.indexOf(q.repeat(3), i + 3);
+      if (end === -1) err("unterminated multiline string");
+      let body = s.slice(i + 3, end);
+      i = end + 3;
+      if (body.startsWith("\n")) body = body.slice(1);
+      if (q === '"'){
+        try{ return JSON.parse('"' + body.replace(/"/g, '\\"').replace(/\n/g, "\\n") + '"'); }
+        catch{ return body; }
+      }
+      return body;
+    }
+    let j = i + 1;
+    while (j < s.length && s[j] !== q && s[j] !== "\n"){
+      if (q === '"' && s[j] === "\\") j++;
+      j++;
+    }
+    if (s[j] !== q) err("unterminated string");
+    const raw = s.slice(i, j + 1);
+    i = j + 1;
+    if (q === "'") return raw.slice(1, -1);
+    try{ return JSON.parse(raw); }catch{ return raw.slice(1, -1); }
+  }
+  function parseValue(){
+    skipSpaceAndComments(false);
+    const c = s[i];
+    if (c === '"' || c === "'") return parseString();
+    if (c === "["){
+      i++;
+      const arr = [];
+      for (;;){
+        skipSpaceAndComments(true);
+        if (s[i] === "]"){ i++; return arr; }
+        if (i >= s.length) err("unterminated array");
+        arr.push(parseValue());
+        skipSpaceAndComments(true);
+        if (s[i] === ","){ i++; continue; }
+        if (s[i] === "]"){ i++; return arr; }
+        err("expected , or ] in array");
+      }
+    }
+    if (c === "{"){
+      i++;
+      const obj = {};
+      for (;;){
+        skipSpaceAndComments(false);
+        if (s[i] === "}"){ i++; return obj; }
+        const path = parseKeyPath();
+        skipSpaceAndComments(false);
+        if (s[i] !== "=") err("expected = in inline table");
+        i++;
+        assign(obj, path, parseValue());
+        skipSpaceAndComments(false);
+        if (s[i] === ","){ i++; continue; }
+        if (s[i] === "}"){ i++; return obj; }
+        err("expected , or } in inline table");
+      }
+    }
+    const rest = s.slice(i);
+    let m = rest.match(/^(true|false)\b/);
+    if (m){ i += m[0].length; return m[1] === "true"; }
+    m = rest.match(/^\d{4}-\d{2}-\d{2}(?:[Tt ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[Zz]|[+-]\d{2}:\d{2})?)?/);
+    if (m){ i += m[0].length; return m[0].replace(/[Tt ]/, "T"); }
+    m = rest.match(/^\d{2}:\d{2}:\d{2}(?:\.\d+)?/);
+    if (m){ i += m[0].length; return m[0]; }
+    m = rest.match(/^[+-]?(?:0x[0-9a-fA-F_]+|0o[0-7_]+|0b[01_]+)/);
+    if (m){
+      i += m[0].length;
+      const clean = m[0].replace(/_/g, "");
+      const sign = clean.startsWith("-") ? -1 : 1;
+      return sign * parseInt(clean.replace(/^[+-]/, ""), clean.includes("0x") ? 16 : clean.includes("0o") ? 8 : 2);
+    }
+    m = rest.match(/^[+-]?(?:inf|nan)\b/);
+    if (m){ i += m[0].length; return m[0].includes("nan") ? NaN : (m[0].startsWith("-") ? -Infinity : Infinity); }
+    m = rest.match(/^[+-]?(?:\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d[\d_]*)?)/);
+    if (m){ i += m[0].length; return Number(m[0].replace(/_/g, "")); }
+    err("unsupported value at " + i);
+  }
+  function assign(target, path, value){
+    let node = target;
+    for (let k = 0; k < path.length - 1; k++){
+      const key = path[k];
+      if (Array.isArray(node[key])) node[key] = node[key][node[key].length - 1] ?? {};
+      if (!node[key] || typeof node[key] !== "object") node[key] = {};
+      node = node[key];
+    }
+    node[path[path.length - 1]] = value;
+  }
+  function tableFor(path, arrayOfTables){
+    let node = root;
+    for (let k = 0; k < path.length; k++){
+      const key = path[k];
+      const last = k === path.length - 1;
+      if (last && arrayOfTables){
+        if (!Array.isArray(node[key])) node[key] = [];
+        const item = {};
+        node[key].push(item);
+        return item;
+      }
+      if (Array.isArray(node[key])) node = node[key][node[key].length - 1];
+      else {
+        if (!node[key] || typeof node[key] !== "object") node[key] = {};
+        node = node[key];
+      }
+    }
+    return node;
+  }
+  const root = {};
+  let current = root;
+  for (;;){
+    skipSpaceAndComments(true);
+    if (i >= s.length) break;
+    if (s[i] === "["){
+      const arrayOfTables = s[i + 1] === "[";
+      i += arrayOfTables ? 2 : 1;
+      const path = parseKeyPath();
+      skipSpaceAndComments(false);
+      if (arrayOfTables){
+        if (!s.startsWith("]]", i)) err("expected ]]");
+        i += 2;
+      } else {
+        if (s[i] !== "]") err("expected ]");
+        i++;
+      }
+      current = tableFor(path, arrayOfTables);
+    } else {
+      const path = parseKeyPath();
+      skipSpaceAndComments(false);
+      if (s[i] !== "=") err("expected = after key");
+      i++;
+      assign(current, path, parseValue());
+    }
+    skipSpaceAndComments(false);
+    if (i < s.length && s[i] !== "\n") err("unexpected trailing content at " + i);
+  }
+  if (!Object.keys(root).length) throw new Error("empty TOML");
+  return root;
+}
+const tomlKeyOut = (k) => /^[A-Za-z0-9_-]+$/.test(k) ? k : JSON.stringify(k);
+function tomlValueOut(v){
+  if (typeof v === "string") return JSON.stringify(v);
+  if (typeof v === "boolean") return String(v);
+  if (typeof v === "number") return Number.isFinite(v) ? String(v) : (isNaN(v) ? "nan" : v > 0 ? "inf" : "-inf");
+  if (v === null || v === undefined) return '""';
+  if (Array.isArray(v)) return "[" + v.map(tomlValueOut).join(", ") + "]";
+  return "{ " + Object.entries(v).map(([k, x]) => `${tomlKeyOut(k)} = ${tomlValueOut(x)}`).join(", ") + " }";
+}
+function serializeTOML(value){
+  const lines = [];
+  const isTable = (v) => v && typeof v === "object" && !Array.isArray(v);
+  const isTableArray = (v) => Array.isArray(v) && v.length > 0 && v.every(isTable);
+  function emitTable(obj, path){
+    const entries = Object.entries(obj);
+    const scalars = entries.filter(([, v]) => !isTable(v) && !isTableArray(v));
+    const tables = entries.filter(([, v]) => isTable(v) || isTableArray(v));
+    if (path.length){
+      if (lines.length && lines[lines.length - 1] !== "") lines.push("");
+      lines.push(`[${path.map(tomlKeyOut).join(".")}]`);
+    }
+    for (const [k, v] of scalars) lines.push(`${tomlKeyOut(k)} = ${tomlValueOut(v)}`);
+    for (const [k, v] of tables){
+      if (isTableArray(v)){
+        for (const item of v){
+          if (lines.length && lines[lines.length - 1] !== "") lines.push("");
+          lines.push(`[[${[...path, k].map(tomlKeyOut).join(".")}]]`);
+          const sub = Object.entries(item);
+          for (const [sk, sv] of sub.filter(([, x]) => !isTable(x) && !isTableArray(x)))
+            lines.push(`${tomlKeyOut(sk)} = ${tomlValueOut(sv)}`);
+          for (const [sk, sv] of sub.filter(([, x]) => isTable(x) || isTableArray(x)))
+            emitTable(isTable(sv) ? sv : {}, [...path, k, sk]);
+        }
+      } else emitTable(v, [...path, k]);
+    }
+  }
+  emitTable(value && typeof value === "object" ? value : {}, []);
+  return lines.join("\n") + "\n";
+}
+
+/* ---- iCalendar (.ics) and vCard (.vcf): unfolded property lines ---- */
+const unfoldLines = (text) => String(text).replace(/^\uFEFF/, "")
+  .replace(/\r\n[ \t]/g, "").replace(/\n[ \t]/g, "").split(/\r\n|\r|\n/);
+const icsUnescape = (s) => String(s ?? "").replace(/\\n/gi, "\n").replace(/\\,/g, ",")
+  .replace(/\\;/g, ";").replace(/\\\\/g, "\\");
+const icsEscape = (s) => String(s ?? "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n")
+  .replace(/,/g, "\\,").replace(/;/g, "\\;");
+function formatIcsDate(raw){
+  const v = String(raw ?? "").trim();
+  let m = v.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}${m[7] ? " UTC" : ""}`;
+  return v;
+}
+function icsDateOut(display){
+  const v = String(display ?? "").trim();
+  let m = v.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return {params: ";VALUE=DATE", value: `${m[1]}${m[2]}${m[3]}`};
+  m = v.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?\s*(UTC|Z)?$/i);
+  if (m) return {params: "", value: `${m[1]}${m[2]}${m[3]}T${m[4]}${m[5]}${m[6] || "00"}${m[7] ? "Z" : ""}`};
+  m = v.match(/^(\d{8})(?:T\d{6}Z?)?$/);
+  if (m) return {params: v.length === 8 ? ";VALUE=DATE" : "", value: v};
+  return {params: "", value: v.replace(/[^\dTZ]/gi, "")};
+}
+function parseICS(text){
+  const events = [];
+  let cur = null, calendarName = "";
+  for (const line of unfoldLines(text)){
+    const idx = line.indexOf(":");
+    if (idx === -1) continue;
+    const head = line.slice(0, idx), value = line.slice(idx + 1);
+    const name = head.split(";")[0].trim().toUpperCase();
+    if (name === "BEGIN" && value.trim().toUpperCase() === "VEVENT"){
+      cur = {summary: "", start: "", end: "", location: "", description: "",
+             status: "", uid: "", organizer: "", allDay: false};
+    } else if (name === "END" && value.trim().toUpperCase() === "VEVENT"){
+      if (cur) events.push(cur);
+      cur = null;
+    } else if (cur){
+      if (name === "SUMMARY") cur.summary = icsUnescape(value);
+      else if (name === "DTSTART"){ cur.start = formatIcsDate(value); cur.allDay = /^\d{8}$/.test(value.trim()); }
+      else if (name === "DTEND") cur.end = formatIcsDate(value);
+      else if (name === "LOCATION") cur.location = icsUnescape(value);
+      else if (name === "DESCRIPTION") cur.description = icsUnescape(value);
+      else if (name === "STATUS") cur.status = value.trim();
+      else if (name === "UID") cur.uid = value.trim();
+      else if (name === "ORGANIZER") cur.organizer = icsUnescape(value).replace(/^mailto:/i, "");
+    } else if (name === "X-WR-CALNAME") calendarName = icsUnescape(value);
+  }
+  if (!events.length) throw new Error("no calendar events");
+  events.sort((a, b) => String(a.start).localeCompare(String(b.start)));
+  return {events, calendarName};
+}
+function serializeICS(events){
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Planify//EN"];
+  events.forEach((e, idx) => {
+    lines.push("BEGIN:VEVENT");
+    lines.push(`UID:${e.uid || `planify-${idx + 1}@local`}`);
+    const start = icsDateOut(e.start), end = icsDateOut(e.end);
+    if (e.start) lines.push(`DTSTART${start.params}:${start.value}`);
+    if (e.end) lines.push(`DTEND${end.params}:${end.value}`);
+    if (e.summary) lines.push(`SUMMARY:${icsEscape(e.summary)}`);
+    if (e.location) lines.push(`LOCATION:${icsEscape(e.location)}`);
+    if (e.description) lines.push(`DESCRIPTION:${icsEscape(e.description)}`);
+    if (e.status) lines.push(`STATUS:${icsEscape(e.status)}`);
+    if (e.organizer) lines.push(`ORGANIZER:mailto:${e.organizer}`);
+    lines.push("END:VEVENT");
+  });
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n") + "\r\n";
+}
+function parseVCF(text){
+  const contacts = [];
+  let cur = null;
+  const push = (obj, key, value) => { if (value) obj[key] = obj[key] ? obj[key] + "; " + value : value; };
+  for (const line of unfoldLines(text)){
+    const idx = line.indexOf(":");
+    if (idx === -1) continue;
+    const head = line.slice(0, idx), value = line.slice(idx + 1);
+    const name = head.split(";")[0].trim().toUpperCase().replace(/^item\d+\./i, "");
+    if (name === "BEGIN" && value.trim().toUpperCase() === "VCARD"){
+      cur = {name: "", phone: "", email: "", org: "", title: "", address: "", url: "", birthday: "", note: ""};
+    } else if (name === "END" && value.trim().toUpperCase() === "VCARD"){
+      if (cur && (cur.name || cur.phone || cur.email)) contacts.push(cur);
+      cur = null;
+    } else if (cur){
+      const v = icsUnescape(value).trim();
+      if (name === "FN") cur.name = v;
+      else if (name === "N" && !cur.name){
+        const parts = v.split(";").map(x => x.trim()).filter(Boolean);
+        cur.name = [parts[1], parts[0]].filter(Boolean).join(" ") || parts.join(" ");
+      }
+      else if (name === "TEL") push(cur, "phone", v.replace(/^tel:/i, ""));
+      else if (name === "EMAIL") push(cur, "email", v.replace(/^mailto:/i, ""));
+      else if (name === "ORG") cur.org = v.split(";").filter(Boolean).join(" · ");
+      else if (name === "TITLE") cur.title = v;
+      else if (name === "ADR") cur.address = v.split(";").map(x => x.trim()).filter(Boolean).join(", ");
+      else if (name === "URL") push(cur, "url", v);
+      else if (name === "BDAY") cur.birthday = formatIcsDate(v);
+      else if (name === "NOTE") cur.note = v;
+    }
+  }
+  if (!contacts.length) throw new Error("no contacts");
+  return {contacts};
+}
+function serializeVCF(contacts){
+  const cards = contacts.map(c => {
+    const lines = ["BEGIN:VCARD", "VERSION:3.0", `FN:${icsEscape(c.name)}`];
+    for (const p of String(c.phone || "").split(";").map(x => x.trim()).filter(Boolean))
+      lines.push(`TEL:${icsEscape(p)}`);
+    for (const e of String(c.email || "").split(";").map(x => x.trim()).filter(Boolean))
+      lines.push(`EMAIL:${icsEscape(e)}`);
+    if (c.org) lines.push(`ORG:${icsEscape(c.org)}`);
+    if (c.title) lines.push(`TITLE:${icsEscape(c.title)}`);
+    if (c.address) lines.push(`ADR:;;${icsEscape(c.address)};;;;`);
+    if (c.url) lines.push(`URL:${c.url}`);
+    if (c.birthday) lines.push(`BDAY:${icsDateOut(c.birthday).value}`);
+    if (c.note) lines.push(`NOTE:${icsEscape(c.note)}`);
+    lines.push("END:VCARD");
+    return lines.join("\r\n");
+  });
+  return cards.join("\r\n") + "\r\n";
+}
+
+/* ---- subtitles (.srt / .vtt) ---- */
+function parseSubtitleTime(raw){
+  const m = String(raw).trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{2})[.,](\d{1,3})$/);
+  if (!m) return NaN;
+  return (+(m[1] || 0)) * 3600 + (+m[2]) * 60 + (+m[3]) + (+m[4].padEnd(3, "0")) / 1000;
+}
+function formatSubtitleTime(seconds, kind = "srt"){
+  const total = Math.max(0, Math.round((+seconds || 0) * 1000));
+  const ms = total % 1000, sec = Math.floor(total / 1000) % 60,
+        min = Math.floor(total / 60000) % 60, hr = Math.floor(total / 3600000);
+  const sep = kind === "vtt" ? "." : ",";
+  return `${String(hr).padStart(2, "0")}:${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}${sep}${String(ms).padStart(3, "0")}`;
+}
+function parseSubtitles(text){
+  const s = String(text).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const kind = /^WEBVTT\b/.test(s.trimStart()) ? "vtt" : "srt";
+  const cues = [];
+  const blocks = s.split(/\n\s*\n/);
+  for (const block of blocks){
+    const lines = block.split("\n").map(l => l.trimEnd()).filter(l => l.trim() !== "");
+    const timeIdx = lines.findIndex(l => l.includes("-->"));
+    if (timeIdx === -1) continue;
+    const [startRaw, endPart] = lines[timeIdx].split("-->");
+    const start = parseSubtitleTime(startRaw);
+    const end = parseSubtitleTime((endPart || "").trim().split(/\s+/)[0]);
+    if (isNaN(start) || isNaN(end)) continue;
+    const cueText = lines.slice(timeIdx + 1).join("\n")
+      .replace(/<[^>]+>/g, "").replace(/\{\\[^}]*\}/g, "").trim();
+    cues.push({start, end, text: cueText});
+  }
+  if (!cues.length) throw new Error("no subtitle cues");
+  return {kind, cues};
+}
+function serializeSubtitles(cues, kind = "srt"){
+  if (kind === "vtt"){
+    return "WEBVTT\n\n" + cues.map(c =>
+      `${formatSubtitleTime(c.start, "vtt")} --> ${formatSubtitleTime(c.end, "vtt")}\n${c.text}`).join("\n\n") + "\n";
+  }
+  return cues.map((c, idx) =>
+    `${idx + 1}\n${formatSubtitleTime(c.start)} --> ${formatSubtitleTime(c.end)}\n${c.text}`).join("\n\n") + "\n";
+}
+
+/* ---- Jupyter notebook (.ipynb) and HAR: JSON with a known shape ---- */
+const cellSource = (cell) => Array.isArray(cell?.source) ? cell.source.join("") : String(cell?.source ?? "");
+function parseNotebook(value){
+  const nb = typeof value === "string" ? JSON.parse(value) : value;
+  if (!nb || !Array.isArray(nb.cells)) throw new Error("not a notebook");
+  const cells = nb.cells.map(cell => ({
+    type: cell.cell_type || "raw",
+    source: cellSource(cell),
+    outputs: Array.isArray(cell.outputs) ? cell.outputs.length : 0,
+    executionCount: cell.execution_count ?? "",
+  }));
+  const headings = [];
+  for (const cell of cells){
+    if (cell.type !== "markdown") continue;
+    for (const line of cell.source.split("\n")){
+      const m = line.match(/^(#{1,6})\s+(.+)/);
+      if (m) headings.push({level: m[1].length, text: m[2].trim()});
+    }
+  }
+  return {
+    cells, headings,
+    codeCells: cells.filter(c => c.type === "code").length,
+    markdownCells: cells.filter(c => c.type === "markdown").length,
+    kernel: nb.metadata?.kernelspec?.display_name || nb.metadata?.kernelspec?.name || "",
+    language: nb.metadata?.language_info?.name || "",
+    nbformat: nb.nbformat ? `${nb.nbformat}.${nb.nbformat_minor || 0}` : "",
+  };
+}
+function parseHAR(value){
+  const har = typeof value === "string" ? JSON.parse(value) : value;
+  const raw = har?.log?.entries;
+  if (!Array.isArray(raw)) throw new Error("not a HAR file");
+  const entries = raw.map(e => {
+    const url = e.request?.url || "";
+    let host = "", path = url;
+    try{ const u = new URL(url); host = u.host; path = u.pathname + u.search; }catch{}
+    return {
+      method: e.request?.method || "",
+      url, host, path,
+      status: e.response?.status ?? "",
+      statusText: e.response?.statusText || "",
+      time: Math.round(e.time || 0),
+      size: Math.max(0, e.response?.content?.size ?? e.response?.bodySize ?? 0),
+      type: (e.response?.content?.mimeType || "").split(";")[0],
+    };
+  });
+  return {
+    entries,
+    creator: [har.log.creator?.name, har.log.creator?.version].filter(Boolean).join(" "),
+    pages: Array.isArray(har.log.pages) ? har.log.pages.length : 0,
+    totalTime: entries.reduce((sum, e) => sum + e.time, 0),
+    totalSize: entries.reduce((sum, e) => sum + e.size, 0),
+    errors: entries.filter(e => +e.status >= 400).length,
+  };
+}
+
+/* ---- GeoJSON and GPX ---- */
+function geoFeatures(value){
+  if (!value || typeof value !== "object") return [];
+  if (value.type === "FeatureCollection" && Array.isArray(value.features)) return value.features;
+  if (value.type === "Feature") return [value];
+  if (value.type && value.coordinates) return [{type: "Feature", properties: {}, geometry: value}];
+  if (Array.isArray(value.geometries))
+    return value.geometries.map(g => ({type: "Feature", properties: {}, geometry: g}));
+  return [];
+}
+function collectCoords(geometry, out = []){
+  if (!geometry) return out;
+  if (Array.isArray(geometry.geometries)) geometry.geometries.forEach(g => collectCoords(g, out));
+  const walk = (c) => {
+    if (!Array.isArray(c)) return;
+    if (typeof c[0] === "number" && typeof c[1] === "number"){ out.push([c[0], c[1]]); return; }
+    c.forEach(walk);
+  };
+  walk(geometry.coordinates);
+  return out;
+}
+function parseGeoJSON(value){
+  const geo = typeof value === "string" ? JSON.parse(value) : value;
+  const rawFeatures = geoFeatures(geo);
+  if (!rawFeatures.length) throw new Error("no GeoJSON features");
+  const shapes = [], allCoords = [], types = {};
+  const features = rawFeatures.map((f, idx) => {
+    const geometry = f.geometry || null;
+    const type = geometry?.type || "None";
+    types[type] = (types[type] || 0) + 1;
+    const coords = collectCoords(geometry);
+    coords.forEach(c => allCoords.push(c));
+    if (type === "Point" && coords.length) shapes.push({kind: "point", points: [coords[0]]});
+    else if (coords.length > 1) shapes.push({kind: "line", points: coords});
+    const props = f.properties || {};
+    return {
+      name: String(props.name || props.title || props.id || f.id || `Feature ${idx + 1}`),
+      type,
+      lon: type === "Point" && coords.length ? coords[0][0] : "",
+      lat: type === "Point" && coords.length ? coords[0][1] : "",
+      points: coords.length,
+      properties: props,
+    };
+  });
+  const lons = allCoords.map(c => c[0]), lats = allCoords.map(c => c[1]);
+  return {
+    features, shapes, types,
+    bbox: allCoords.length ? [Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)] : null,
+    coordCount: allCoords.length,
+  };
+}
+const haversineKm = (a, b) => {
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+};
+function parseGPX(text){
+  const root = parseXML(text);
+  const local = (tag) => tag.split(":").pop().toLowerCase();
+  if (local(root.tag) !== "gpx") throw new Error("not a GPX file");
+  const waypoints = [], trackPoints = [], routePoints = [];
+  let name = "";
+  const pointOf = (node) => {
+    const p = {name: "", lat: parseFloat(node.attrs.lat), lon: parseFloat(node.attrs.lon),
+               ele: "", time: "", desc: ""};
+    for (const child of node.children){
+      const tag = local(child.tag);
+      if (tag === "name") p.name = child.text;
+      else if (tag === "ele") p.ele = parseFloat(child.text);
+      else if (tag === "time") p.time = child.text;
+      else if (tag === "desc") p.desc = child.text;
+    }
+    return p;
+  };
+  (function walk(node, inTrack, inRoute){
+    const tag = local(node.tag);
+    if (tag === "metadata" || tag === "trk" || tag === "rte"){
+      const nameNode = node.children.find(c => local(c.tag) === "name");
+      if (nameNode && !name) name = nameNode.text;
+    }
+    if (tag === "wpt"){ waypoints.push(pointOf(node)); return; }
+    if (tag === "trkpt"){ trackPoints.push(pointOf(node)); return; }
+    if (tag === "rtept"){ routePoints.push(pointOf(node)); return; }
+    node.children.forEach(c => walk(c, inTrack || tag === "trk", inRoute || tag === "rte"));
+  })(root, false, false);
+  const path = trackPoints.length ? trackPoints : routePoints;
+  let distanceKm = 0;
+  for (let k = 1; k < path.length; k++)
+    if (isFinite(path[k].lat) && isFinite(path[k - 1].lat)) distanceKm += haversineKm(path[k - 1], path[k]);
+  const eles = path.map(p => p.ele).filter(v => typeof v === "number" && isFinite(v));
+  const all = [...waypoints, ...path].filter(p => isFinite(p.lat) && isFinite(p.lon));
+  return {
+    name, waypoints, trackPoints, routePoints, distanceKm,
+    maxEle: eles.length ? Math.max(...eles) : null,
+    minEle: eles.length ? Math.min(...eles) : null,
+    bbox: all.length ? [Math.min(...all.map(p => p.lon)), Math.min(...all.map(p => p.lat)),
+                        Math.max(...all.map(p => p.lon)), Math.max(...all.map(p => p.lat))] : null,
+  };
+}
+function serializeGPX(model){
+  const pt = (tag, p) =>
+    `  <${tag} lat="${p.lat}" lon="${p.lon}">` +
+    (p.ele !== "" && p.ele != null && isFinite(p.ele) ? `<ele>${p.ele}</ele>` : "") +
+    (p.name ? `<name>${xmlEsc(p.name)}</name>` : "") +
+    (p.desc ? `<desc>${xmlEsc(p.desc)}</desc>` : "") +
+    (p.time ? `<time>${xmlEsc(p.time)}</time>` : "") +
+    `</${tag}>`;
+  const lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+    '<gpx version="1.1" creator="Planify" xmlns="http://www.topografix.com/GPX/1/1">'];
+  if (model.name) lines.push(`  <metadata><name>${xmlEsc(model.name)}</name></metadata>`);
+  for (const p of model.waypoints || []) lines.push(pt("wpt", p));
+  if ((model.trackPoints || []).length){
+    lines.push("  <trk><trkseg>");
+    for (const p of model.trackPoints) lines.push(pt("trkpt", p));
+    lines.push("  </trkseg></trk>");
+  }
+  if ((model.routePoints || []).length){
+    lines.push("  <rte>");
+    for (const p of model.routePoints) lines.push(pt("rtept", p));
+    lines.push("  </rte>");
+  }
+  lines.push("</gpx>");
+  return lines.join("\n") + "\n";
+}
+
+/* ---- ZIP listing (central directory) and local decompression ---- */
+const CRC_TABLE = (() => {
+  const table = new Int32Array(256);
+  for (let n = 0; n < 256; n++){
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c;
+  }
+  return table;
+})();
+function crc32(bytes){
+  let crc = 0xFFFFFFFF;
+  for (let k = 0; k < bytes.length; k++) crc = CRC_TABLE[(crc ^ bytes[k]) & 0xFF] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function dosDateTime(date, time){
+  if (!date) return "";
+  const y = ((date >> 9) & 0x7F) + 1980, mo = (date >> 5) & 0x0F, d = date & 0x1F;
+  const h = (time >> 11) & 0x1F, mi = (time >> 5) & 0x3F;
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${y}-${pad(mo)}-${pad(d)} ${pad(h)}:${pad(mi)}`;
+}
+function parseZipEntries(bytes){
+  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const decoder = new TextDecoder("utf-8");
+  let eocd = -1;
+  for (let k = data.length - 22; k >= Math.max(0, data.length - 22 - 65536); k--){
+    if (view.getUint32(k, true) === 0x06054B50){ eocd = k; break; }
+  }
+  const entries = [];
+  const readName = (offset, length) => decoder.decode(data.subarray(offset, offset + length));
+  if (eocd !== -1){
+    const count = view.getUint16(eocd + 10, true);
+    let pos = view.getUint32(eocd + 16, true);
+    for (let n = 0; n < count && pos + 46 <= data.length; n++){
+      if (view.getUint32(pos, true) !== 0x02014B50) break;
+      const method = view.getUint16(pos + 10, true);
+      const modTime = view.getUint16(pos + 12, true);
+      const modDate = view.getUint16(pos + 14, true);
+      let compressed = view.getUint32(pos + 20, true);
+      let size = view.getUint32(pos + 24, true);
+      const nameLen = view.getUint16(pos + 28, true);
+      const extraLen = view.getUint16(pos + 30, true);
+      const commentLen = view.getUint16(pos + 32, true);
+      let localOffset = view.getUint32(pos + 42, true);
+      const name = readName(pos + 46, nameLen);
+      // ZIP64 extra field carries the real values when the 32-bit ones saturate
+      let extraPos = pos + 46 + nameLen;
+      const extraEnd = extraPos + extraLen;
+      while (extraPos + 4 <= extraEnd){
+        const tag = view.getUint16(extraPos, true);
+        const len = view.getUint16(extraPos + 2, true);
+        if (tag === 0x0001){
+          let p = extraPos + 4;
+          const read64 = () => {
+            const lo = view.getUint32(p, true), hi = view.getUint32(p + 4, true);
+            p += 8;
+            return hi * 4294967296 + lo;
+          };
+          if (size === 0xFFFFFFFF) size = read64();
+          if (compressed === 0xFFFFFFFF) compressed = read64();
+          if (localOffset === 0xFFFFFFFF) localOffset = read64();
+        }
+        extraPos += 4 + len;
+      }
+      entries.push({name, size, compressed, method, modified: dosDateTime(modDate, modTime),
+                    dir: name.endsWith("/"), localOffset});
+      pos += 46 + nameLen + extraLen + commentLen;
+    }
+  }
+  if (!entries.length){
+    // fall back to scanning local file headers
+    let pos = 0;
+    while (pos + 30 <= data.length && view.getUint32(pos, true) === 0x04034B50){
+      const method = view.getUint16(pos + 8, true);
+      const modTime = view.getUint16(pos + 10, true);
+      const modDate = view.getUint16(pos + 12, true);
+      const compressed = view.getUint32(pos + 18, true);
+      const size = view.getUint32(pos + 22, true);
+      const nameLen = view.getUint16(pos + 26, true);
+      const extraLen = view.getUint16(pos + 28, true);
+      const name = readName(pos + 30, nameLen);
+      entries.push({name, size, compressed, method, modified: dosDateTime(modDate, modTime),
+                    dir: name.endsWith("/"), localOffset: pos});
+      if (!compressed && size) break; // data descriptor follows; cannot walk further
+      pos += 30 + nameLen + extraLen + compressed;
+    }
+  }
+  if (!entries.length) throw new Error("not a ZIP archive");
+  return entries;
+}
+async function unzipEntry(bytes, entry){
+  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const pos = entry.localOffset;
+  if (view.getUint32(pos, true) !== 0x04034B50) throw new Error("bad local header");
+  const nameLen = view.getUint16(pos + 26, true);
+  const extraLen = view.getUint16(pos + 28, true);
+  const start = pos + 30 + nameLen + extraLen;
+  const payload = data.subarray(start, start + entry.compressed);
+  if (entry.method === 0) return new Uint8Array(payload);
+  if (entry.method === 8){
+    if (typeof DecompressionStream === "undefined") throw new Error("no decompression support");
+    const stream = new Blob([payload]).stream()
+      .pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  throw new Error("unsupported compression method " + entry.method);
+}
+async function extractZipText(bytes, entryName){
+  const entries = parseZipEntries(bytes);
+  const entry = entries.find(e => e.name === entryName);
+  if (!entry) return null;
+  return new TextDecoder("utf-8").decode(await unzipEntry(bytes, entry));
+}
+function buildStoredZip(files){
+  const encoder = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  for (const file of files){
+    const nameBytes = encoder.encode(file.name);
+    const content = typeof file.content === "string" ? encoder.encode(file.content) : file.content;
+    const crc = crc32(content);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034B50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(8, 0, true);
+    local.setUint16(10, dosTime, true);
+    local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, content.length, true);
+    local.setUint32(22, content.length, true);
+    local.setUint16(26, nameBytes.length, true);
+    chunks.push(new Uint8Array(local.buffer), nameBytes, content);
+    const cen = new DataView(new ArrayBuffer(46));
+    cen.setUint32(0, 0x02014B50, true);
+    cen.setUint16(4, 20, true);
+    cen.setUint16(6, 20, true);
+    cen.setUint16(10, 0, true);
+    cen.setUint16(12, dosTime, true);
+    cen.setUint16(14, dosDate, true);
+    cen.setUint32(16, crc, true);
+    cen.setUint32(20, content.length, true);
+    cen.setUint32(24, content.length, true);
+    cen.setUint16(28, nameBytes.length, true);
+    cen.setUint32(42, offset, true);
+    central.push(new Uint8Array(cen.buffer), nameBytes);
+    offset += 30 + nameBytes.length + content.length;
+  }
+  const centralSize = central.reduce((sum, c) => sum + c.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054B50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, offset, true);
+  const all = [...chunks, ...central, new Uint8Array(end.buffer)];
+  const out = new Uint8Array(all.reduce((sum, c) => sum + c.length, 0));
+  let pos = 0;
+  for (const chunk of all){ out.set(chunk, pos); pos += chunk.length; }
+  return out;
+}
+const formatBytes = (n) => {
+  const units = ["B", "KB", "MB", "GB"];
+  let v = +n || 0, u = 0;
+  while (v >= 1024 && u < units.length - 1){ v /= 1024; u++; }
+  return `${Math.round(v * 10) / 10} ${units[u]}`;
+};
+
+/* ---- DOCX: document.xml inside the ZIP, read locally ---- */
+function parseDocxXml(xml){
+  const root = parseXML(xml);
+  const local = (tag) => tag.split(":").pop().toLowerCase();
+  const attrVal = (node) => node.attrs["w:val"] ?? node.attrs.val ?? Object.values(node.attrs)[0] ?? "";
+  const textOf = (node) => {
+    let out = "";
+    (function walk(n){
+      const tag = local(n.tag);
+      if (tag === "t") out += n.text;
+      else if (tag === "tab") out += "\t";
+      else if (tag === "br" || tag === "cr") out += "\n";
+      n.children.forEach(walk);
+    })(node);
+    return out.replace(/[ \t]+/g, " ").trim();
+  };
+  const headings = [], paragraphs = [], tables = [];
+  const body = root.children.find(c => local(c.tag) === "body") || root;
+  for (const child of body.children){
+    const tag = local(child.tag);
+    if (tag === "p"){
+      const text = textOf(child);
+      if (!text) continue;
+      const pPr = child.children.find(c => local(c.tag) === "ppr");
+      const styleNode = pPr?.children.find(c => local(c.tag) === "pstyle");
+      const style = styleNode ? String(attrVal(styleNode)) : "";
+      const headingMatch = style.match(/^Heading(\d)$/i);
+      if (headingMatch) headings.push({level: +headingMatch[1], text});
+      else if (/^Title$/i.test(style)) headings.push({level: 1, text});
+      paragraphs.push(text);
+    } else if (tag === "tbl"){
+      const rows = child.children.filter(c => local(c.tag) === "tr").map(tr =>
+        tr.children.filter(c => local(c.tag) === "tc").map(tc => textOf(tc)));
+      const clean = rows.filter(r => r.length);
+      if (clean.length) tables.push(rowsToTable(clean));
+    }
+  }
+  const text = paragraphs.join("\n\n");
+  return {headings, paragraphs, tables, text,
+          words: (text.match(/\S+/g) || []).length, title: "", creator: ""};
+}
+async function parseDocx(bytes){
+  const xml = await extractZipText(bytes, "word/document.xml");
+  if (!xml) throw new Error("no word/document.xml — not a DOCX file");
+  const doc = parseDocxXml(xml);
+  try{
+    const core = await extractZipText(bytes, "docProps/core.xml");
+    if (core){
+      const root = parseXML(core);
+      for (const child of root.children){
+        const tag = child.tag.split(":").pop().toLowerCase();
+        if (tag === "title") doc.title = child.text;
+        if (tag === "creator") doc.creator = child.text;
+      }
+    }
+  }catch{}
+  return doc;
+}
+
+/* ---- images: dimensions and basic metadata from the file header ---- */
+function parseSvgInfo(text){
+  const s = String(text);
+  const svgTag = s.match(/<svg\b[^>]*>/i)?.[0] || "";
+  const attr = (name) => svgTag.match(new RegExp(`${name}\\s*=\\s*["']([^"']*)["']`, "i"))?.[1] || "";
+  const viewBox = attr("viewBox").split(/[\s,]+/).filter(Boolean).map(Number);
+  const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : null; };
+  let width = num(attr("width")), height = num(attr("height"));
+  if ((!width || !height) && viewBox.length === 4){ width = width || viewBox[2]; height = height || viewBox[3]; }
+  const title = stripTags(s.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || "");
+  return {format: "SVG", width, height, viewBox: viewBox.length === 4 ? viewBox.join(" ") : "",
+          title, detail: "vector"};
+}
+function parseImageHeader(bytes, name = ""){
+  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const ascii = (start, len) => String.fromCharCode(...data.subarray(start, start + len));
+  // PNG
+  if (data.length > 24 && data[0] === 0x89 && ascii(1, 3) === "PNG"){
+    const width = view.getUint32(16), height = view.getUint32(20);
+    const bitDepth = data[24], colorType = data[25];
+    const colorNames = {0: "grayscale", 2: "RGB", 3: "palette", 4: "grayscale + alpha", 6: "RGBA"};
+    const textChunks = {};
+    let pos = 8;
+    while (pos + 12 <= data.length){
+      const len = view.getUint32(pos);
+      const type = ascii(pos + 4, 4);
+      if (type === "tEXt" && len < 65536){
+        const chunk = data.subarray(pos + 8, pos + 8 + len);
+        const zero = chunk.indexOf(0);
+        if (zero > 0) textChunks[ascii(pos + 8, zero)] =
+          new TextDecoder("latin1").decode(chunk.subarray(zero + 1)).slice(0, 200);
+      }
+      if (type === "IEND") break;
+      pos += 12 + len;
+    }
+    return {format: "PNG", width, height, bitDepth,
+            detail: `${bitDepth}-bit ${colorNames[colorType] || "color type " + colorType}`,
+            textChunks};
+  }
+  // JPEG
+  if (data.length > 4 && data[0] === 0xFF && data[1] === 0xD8){
+    let pos = 2;
+    while (pos + 4 <= data.length){
+      if (data[pos] !== 0xFF){ pos++; continue; }
+      const marker = data[pos + 1];
+      if (marker === 0xD9 || marker === 0xDA) break;
+      const len = view.getUint16(pos + 2);
+      if (marker >= 0xC0 && marker <= 0xCF && marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC){
+        return {format: "JPEG", height: view.getUint16(pos + 5), width: view.getUint16(pos + 7),
+                bitDepth: data[pos + 4], components: data[pos + 9],
+                detail: `${data[pos + 9]} components${marker === 0xC2 ? ", progressive" : ""}`};
+      }
+      pos += 2 + len;
+    }
+    throw new Error("no JPEG frame header found");
+  }
+  // GIF
+  if (data.length > 13 && ascii(0, 3) === "GIF"){
+    const width = view.getUint16(6, true), height = view.getUint16(8, true);
+    let frames = 0;
+    for (let k = 13; k < data.length - 1; k++)
+      if (data[k] === 0x2C && data[k - 1] === 0x00) frames++;
+    return {format: "GIF", width, height, frames: Math.max(1, frames),
+            detail: ascii(3, 3) === "89a" ? "GIF89a" : "GIF87a"};
+  }
+  // WebP
+  if (data.length > 30 && ascii(0, 4) === "RIFF" && ascii(8, 4) === "WEBP"){
+    const chunk = ascii(12, 4);
+    if (chunk === "VP8X"){
+      const width = 1 + (data[24] | (data[25] << 8) | (data[26] << 16));
+      const height = 1 + (data[27] | (data[28] << 8) | (data[29] << 16));
+      return {format: "WebP", width, height, detail: "extended (VP8X)"};
+    }
+    if (chunk === "VP8L"){
+      const bits = view.getUint32(21, true);
+      return {format: "WebP", width: (bits & 0x3FFF) + 1, height: ((bits >> 14) & 0x3FFF) + 1,
+              detail: "lossless (VP8L)"};
+    }
+    if (chunk === "VP8 "){
+      const width = view.getUint16(26, true) & 0x3FFF;
+      const height = view.getUint16(28, true) & 0x3FFF;
+      return {format: "WebP", width, height, detail: "lossy (VP8)"};
+    }
+    throw new Error("unsupported WebP chunk");
+  }
+  // SVG passed as bytes
+  const head = new TextDecoder("utf-8", {fatal: false}).decode(data.subarray(0, 4096));
+  if (/<svg[\s>]/i.test(head)) return parseSvgInfo(new TextDecoder().decode(data));
+  throw new Error("unrecognized image format");
+}
+function sniffBinaryFormat(bytes, name = ""){
+  const data = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const ext = (name.split(".").pop() || "").toLowerCase();
+  if (data.length > 4 && data[0] === 0x50 && data[1] === 0x4B && data[2] === 0x03 && data[3] === 0x04){
+    if (ext === "docx") return "docx";
+    try{
+      const names = parseZipEntries(data).map(e => e.name);
+      if (names.includes("word/document.xml")) return "docx";
+    }catch{}
+    return "zip";
+  }
+  if (data.length > 8 && data[0] === 0x89 && data[1] === 0x50) return "image";
+  if (data.length > 3 && data[0] === 0xFF && data[1] === 0xD8) return "image";
+  if (data.length > 6 && String.fromCharCode(...data.subarray(0, 3)) === "GIF") return "image";
+  if (data.length > 12 && String.fromCharCode(...data.subarray(8, 12)) === "WEBP") return "image";
+  return null;
+}
+
 /* ---- format detection ---- */
 function sniffFormat(text){
   const s = text.trim();
   if (!s) return "text";
+  if (/^BEGIN:VCALENDAR/i.test(s)) return "ics";
+  if (/^BEGIN:VCARD/i.test(s)) return "vcf";
+  if (/^WEBVTT\b/.test(s)) return "subtitle";
+  if (/\d{1,2}:\d{2}:\d{2},\d{3}\s*-->/.test(s)) return "subtitle";
+  if (/<gpx[\s>]/i.test(s.slice(0, 2000))) return "gpx";
+  if (/<svg[\s>]/i.test(s.slice(0, 2000))) return "image";
   if (/^<\?xml/i.test(s)) return "xml";
   if (/^<!doctype\s+html/i.test(s) || /^<html[\s>]/i.test(s) ||
       (/<\/(div|table|body|head|p|span|a)>/i.test(s) && /<(div|table|body|head|p|span|a)[\s>]/i.test(s))) return "html";
   if (/^<[\w:.-]+(\s[^>]*)?>/.test(s) && /<\/[\w:.-]+>\s*$/.test(s)) return "xml";
   if (/CREATE\s+TABLE/i.test(s)) return "sql";
-  if (/^[\[{]/.test(s)){ try{ parseJSONValue(s); return "json"; }catch{} }
+  if (/^[\[{]/.test(s)){
+    try{
+      const v = parseJSONValue(s);
+      if (v && typeof v === "object" && !Array.isArray(v)){
+        if (Array.isArray(v.cells) && "nbformat" in v) return "ipynb";
+        if (Array.isArray(v.log?.entries)) return "har";
+        if (["FeatureCollection","Feature","Point","MultiPoint","LineString",
+             "MultiLineString","Polygon","MultiPolygon","GeometryCollection"].includes(v.type))
+          return "geojson";
+      }
+      return "json";
+    }catch{}
+  }
   const lines = s.split("\n").filter(l=>l.trim());
   const logHits = lines.filter(l=>{ const p = parseLogLine(l); return p && p.level; }).length;
   if (logHits >= 3 && logHits / lines.length >= .5) return "log";
+  const tomlLines = lines.filter(l => !l.trim().startsWith("#"));
+  const tomlHits = tomlLines.filter(l =>
+    /^\[\[[\w."'-]+\]\]$/.test(l.trim()) ||
+    /^[\w."'-]+(\s*\.\s*[\w."'-]+)*\s*=\s*(".*"|\'.*\'|\[.*\]|\{.*\}|true|false|[+-]?[\d_]+(\.\d+)?|\d{4}-\d{2}-\d{2}.*)$/.test(l.trim())).length;
+  const tomlStrong = tomlLines.some(l =>
+    /^\[\[/.test(l.trim()) || /^[\w."'-]+\s*=\s*(".*"|\[|\{)/.test(l.trim()));
+  if (tomlStrong && tomlHits >= 2 && tomlHits / Math.max(tomlLines.length, 1) >= .5) return "toml";
   const iniHits = lines.filter(l=>/^\[[^\]]+\]$/.test(l.trim()) || /^[\w.\-]+\s*=\s*\S/.test(l.trim())).length;
   const hasSection = lines.some(l=>/^\[[^\]]+\]$/.test(l.trim()));
   if ((hasSection && iniHits >= 3) || (iniHits >= 3 && iniHits / lines.length >= .7 && !lines.some(l=>l.includes(",")))) return "ini";
@@ -1263,6 +2471,10 @@ function detectFormat(name, text){
     xml:"xml", yaml:"yaml", yml:"yaml", jsonl:"json", ndjson:"json", jsonc:"json", md:"markdown", markdown:"markdown",
     html:"html", htm:"html", log:"log", ini:"ini", env:"ini", conf:"ini",
     cfg:"ini", properties:"ini", pdf:"pdf",
+    toml:"toml", ics:"ics", vcf:"vcf", srt:"subtitle", vtt:"subtitle",
+    ipynb:"ipynb", har:"har", geojson:"geojson", gpx:"gpx",
+    zip:"zip", docx:"docx",
+    png:"image", jpg:"image", jpeg:"image", gif:"image", webp:"image", svg:"image",
   };
   if (byExt[ext]) return byExt[ext];
   return sniffFormat(text || "");
@@ -1275,6 +2487,11 @@ if (typeof module !== "undefined") module.exports = {
   parseTypedValue, getAtPath, setAtPath, deleteAtPath, renameKeyAtPath,
   serializeCSV, serializeJSON, serializeYAML, serializeXML, serializeSQL,
   serializeINI, serializeLog, htmlEditTable,
+  parseTOML, serializeTOML, parseICS, serializeICS, parseVCF, serializeVCF,
+  parseSubtitles, serializeSubtitles, parseSubtitleTime, formatSubtitleTime,
+  parseNotebook, parseHAR, parseGeoJSON, geoFeatures, parseGPX, serializeGPX,
+  parseZipEntries, unzipEntry, extractZipText, buildStoredZip, crc32, formatBytes,
+  parseDocxXml, parseDocx, parseImageHeader, parseSvgInfo, sniffBinaryFormat,
   detectFormat, sniffFormat, COMPAT, compatibleOutputs, FORMATS, OUTPUTS,
 };
 
@@ -1360,6 +2577,35 @@ function buildModel(current){
       if (!ini.entries.length) throw new Error("no config entries");
       return {entries: ini.entries};
     }
+    case "toml": return {value: parseTOML(text)};
+    case "ics": return {events: parseICS(text).events};
+    case "vcf": return {contacts: parseVCF(text).contacts};
+    case "subtitle": return parseSubtitles(text);
+    case "ipynb": {
+      const notebook = JSON.parse(text);
+      parseNotebook(notebook);
+      return {notebook};
+    }
+    case "har": {
+      const har = JSON.parse(text);
+      parseHAR(har);
+      return {har};
+    }
+    case "geojson": {
+      const geo = JSON.parse(text);
+      parseGeoJSON(geo);
+      return {geo};
+    }
+    case "gpx": return parseGPX(text);
+    case "zip":
+      if (!current.zipEntries) throw new Error("archive not read");
+      return {entries: current.zipEntries};
+    case "docx":
+      if (!current.docx) throw new Error("document not read");
+      return {doc: current.docx, text: current.docx.text};
+    case "image":
+      if (!current.imageInfo) throw new Error("image not read");
+      return {info: current.imageInfo};
     case "pdf": return {analysis: current.pdf, text: current.text};
     default: return {text}; // markdown, html, text
   }
@@ -1448,6 +2694,30 @@ function editedFile(current){
       content: serializeLog(model.entries), type:"text/plain"};
     case "ini": return {name: extOf(current.name, "ini"),
       content: serializeINI(model.entries), type:"text/plain"};
+    case "toml": return {name: extOf(current.name, "toml"),
+      content: serializeTOML(model.value), type:"text/plain"};
+    case "ics": return {name: extOf(current.name, "ics"),
+      content: serializeICS(model.events), type:"text/calendar"};
+    case "vcf": return {name: extOf(current.name, "vcf"),
+      content: serializeVCF(model.contacts), type:"text/vcard"};
+    case "subtitle": return {name: baseName(current.name) + "." + model.kind,
+      content: serializeSubtitles(model.cues, model.kind), type:"text/plain"};
+    case "ipynb": return {name: extOf(current.name, "ipynb"),
+      content: serializeJSON(model.notebook), type:"application/json"};
+    case "har": return {name: extOf(current.name, "har"),
+      content: serializeJSON(model.har), type:"application/json"};
+    case "geojson": return {name: extOf(current.name, "geojson"),
+      content: serializeJSON(model.geo), type:"application/geo+json"};
+    case "gpx": return {name: extOf(current.name, "gpx"),
+      content: serializeGPX(model), type:"application/gpx+xml"};
+    case "zip": return {name: baseName(current.name) + "-listing.csv",
+      content: serializeCSV(["path","size","compressed","modified"],
+        model.entries.map(e => ({path:e.name, size:e.size, compressed:e.compressed, modified:e.modified}))),
+      type:"text/csv"};
+    case "docx": return {name: baseName(current.name) + ".txt",
+      content: model.text, type:"text/plain"};
+    case "image": return {name: baseName(current.name) + "-summary.md",
+      content: imageSummaryMd(model.info, current.name), type:"text/markdown"};
     case "pdf": return {name: baseName(current.name) + ".txt",
       content: model.text, type:"text/plain"};
     case "markdown": return {name: extOf(current.name, "md"),
@@ -1482,6 +2752,17 @@ function renderEditBar(){
   const bar = $("#editBar");
   const current = state.current;
   if (!bar || !current?.model){ if (bar) bar.innerHTML = ""; return; }
+  if (current.readOnly){
+    bar.innerHTML = `
+      <span class="dirty-state" role="status">
+        <span class="dirty-dot" aria-hidden="true"></span>${esc(t("readOnlyNote"))}
+      </span>
+      <span class="edit-bar-actions">
+        <button class="btn btn-small btn-primary" type="button" data-act="download">${esc(t("downloadSummary"))}</button>
+      </span>`;
+    bar.querySelector('[data-act="download"]').addEventListener("click", downloadEdited);
+    return;
+  }
   bar.innerHTML = `
     <span class="dirty-state ${current.dirty ? "is-dirty" : ""}" role="status">
       <span class="dirty-dot" aria-hidden="true"></span>${esc(current.dirty ? t("edited") : t("notEdited"))}
@@ -2959,6 +4240,526 @@ function renderText(name, text, note){
   }));
 }
 
+
+/* ================= new format renderers ================= */
+function chartPanel(title, labels, values, kind = "bar"){
+  const panel = makePanel("chart", title,
+    `<div class="panel-body"><canvas class="chart" role="img" aria-label="${esc(title)}"></canvas></div>`);
+  const canvas = panel.querySelector("canvas");
+  const redraw = () => drawChart(canvas, labels, values, kind);
+  requestAnimationFrame(redraw);
+  window.addEventListener("resize", redraw, {once: true});
+  return panel;
+}
+/* editable table over model rows: fields map header index -> row property */
+function rowsEdit(key, getRows, fields, makeRow){
+  return {
+    key,
+    onCell: (record, header, value, row, col) =>
+      commitEdit(m => { getRows(m)[row][fields[col]] = value; }),
+    onAddRow: makeRow ? () => commitEdit(m => { getRows(m).push(makeRow()); }) : undefined,
+    onDeleteRow: (record, row) => commitEdit(m => { getRows(m).splice(row, 1); }),
+  };
+}
+function exportTableButtons(name, headers, records, mdTitle){
+  const bar = $("#exportBar"); bar.innerHTML = "";
+  bar.append(
+    exportBtn(t("exportCsv"), () => download(baseName(name) + ".csv", tableToCsv(headers, records), "text/csv")),
+    exportBtn(t("exportMd"), () => download(baseName(name) + ".md",
+      `# ${mdTitle || baseName(name)}\n\n` + tableToMd(headers, records.slice(0, 500)), "text/markdown"))
+  );
+}
+function renderTOML(name, model){
+  const value = model.value;
+  const s = jsonStats(value);
+  $("#statRow").innerHTML =
+    statCard(fmtNum(s.nodes), t("nodes")) +
+    statCard(fmtNum(s.depth), t("depth")) +
+    statCard(fmtNum(s.keys), t("keys")) +
+    statCard(fmtNum(s.arrays), t("arrays"));
+  const body = $("#resultBody"); body.innerHTML = "";
+  body.appendChild(makeTreePanel(value));
+  const arr = findObjectArray(value);
+  if (arr){
+    const {headers, records} = objectArrayTable(arr);
+    body.appendChild(makeTablePanel(t("arrayTable"), headers, records,
+      {edit: objectArrayEdit("toml-array", arr)}));
+  }
+  body.appendChild(summaryPanel([
+    [t("nodes"), fmtNum(s.nodes)], [t("depth"), fmtNum(s.depth)],
+    [t("keys"), fmtNum(s.keys)], [t("arrays"), fmtNum(s.arrays)],
+  ]));
+  const bar = $("#exportBar"); bar.innerHTML = "";
+  bar.append(
+    exportBtn(t("copyMermaid"), () => copyText(mermaidTree(value, baseName(name)))),
+    exportBtn(t("exportMd"), () => download(baseName(name) + ".md", valueToMarkdown(value, baseName(name)), "text/markdown"))
+  );
+}
+function renderICS(name, model){
+  const events = model.events;
+  const allDay = events.filter(e => e.allDay).length;
+  $("#statRow").innerHTML =
+    statCard(fmtNum(events.length), t("events")) +
+    statCard(fmtNum(allDay), t("allDay")) +
+    statCard(fmtNum(new Set(events.map(e => e.location).filter(Boolean)).size), t("locations"));
+  const body = $("#resultBody"); body.innerHTML = "";
+  const headers = [t("eventTitle"), t("start"), t("end"), t("location"), t("description"), t("status")];
+  const fields = ["summary", "start", "end", "location", "description", "status"];
+  const records = events.map(e => Object.fromEntries(headers.map((h, i) => [h, e[fields[i]] || ""])));
+  body.appendChild(makeTablePanel(t("events"), headers, records, {
+    search: true,
+    edit: rowsEdit("ics-table", m => m.events, fields,
+      () => ({summary: "", start: "", end: "", location: "", description: "", status: "", uid: "", organizer: "", allDay: false})),
+  }));
+  body.appendChild(summaryPanel([
+    [t("events"), fmtNum(events.length)],
+    ...(events.length ? [[t("start"), events[0].start], [t("end"), events[events.length - 1].end || events[events.length - 1].start]] : []),
+  ]));
+  exportTableButtons(name, headers, records);
+}
+function renderVCF(name, model){
+  const contacts = model.contacts;
+  $("#statRow").innerHTML =
+    statCard(fmtNum(contacts.length), t("contacts")) +
+    statCard(fmtNum(contacts.filter(c => c.phone).length), t("phone")) +
+    statCard(fmtNum(contacts.filter(c => c.email).length), t("email"));
+  const body = $("#resultBody"); body.innerHTML = "";
+  const headers = [t("colName"), t("phone"), t("email"), t("org"), t("jobTitle"), t("address")];
+  const fields = ["name", "phone", "email", "org", "title", "address"];
+  const records = contacts.map(c => Object.fromEntries(headers.map((h, i) => [h, c[fields[i]] || ""])));
+  body.appendChild(makeTablePanel(t("contacts"), headers, records, {
+    search: true,
+    edit: rowsEdit("vcf-table", m => m.contacts, fields,
+      () => ({name: "", phone: "", email: "", org: "", title: "", address: "", url: "", birthday: "", note: ""})),
+  }));
+  body.appendChild(summaryPanel([[t("contacts"), fmtNum(contacts.length)]]));
+  exportTableButtons(name, headers, records);
+}
+function renderSubtitles(name, model){
+  const cues = model.cues;
+  const total = cues.length ? Math.max(...cues.map(c => c.end)) : 0;
+  const words = cues.reduce((sum, c) => sum + (c.text.match(/\S+/g) || []).length, 0);
+  $("#statRow").innerHTML =
+    statCard(fmtNum(cues.length), t("cues")) +
+    statCard(formatSubtitleTime(total, model.kind), t("duration")) +
+    statCard(fmtNum(words), t("words"));
+  const body = $("#resultBody"); body.innerHTML = "";
+  const headers = ["#", t("start"), t("end"), t("cueText")];
+  const records = cues.map((c, i) => ({
+    "#": i + 1,
+    [headers[1]]: formatSubtitleTime(c.start, model.kind),
+    [headers[2]]: formatSubtitleTime(c.end, model.kind),
+    [headers[3]]: c.text.replace(/\n/g, " / "),
+  }));
+  body.appendChild(makeTablePanel(t("cues"), headers, records, {
+    search: true,
+    edit: {
+      key: "subtitle-table",
+      cellEditable: (record, header, row, col) => col > 0,
+      onCell: (record, header, value, row, col) => {
+        if (col === 1 || col === 2){
+          const sec = parseSubtitleTime(value);
+          if (isNaN(sec)){ toast(t("invalidValue")); return false; }
+          return commitEdit(m => { m.cues[row][col === 1 ? "start" : "end"] = sec; });
+        }
+        return commitEdit(m => { m.cues[row].text = value.replace(/\s*\/\s*/g, "\n"); });
+      },
+      onAddRow: () => commitEdit(m => {
+        const last = m.cues[m.cues.length - 1];
+        const start = last ? last.end + 0.5 : 0;
+        m.cues.push({start, end: start + 2, text: ""});
+      }),
+      onDeleteRow: (record, row) => commitEdit(m => { m.cues.splice(row, 1); }),
+    },
+  }));
+  if (cues.length)
+    body.appendChild(chartPanel(t("cueDurations"),
+      cues.slice(0, 40).map((c, i) => String(i + 1)),
+      cues.slice(0, 40).map(c => Math.round((c.end - c.start) * 10) / 10)));
+  body.appendChild(summaryPanel([
+    [t("cues"), fmtNum(cues.length)], [t("duration"), formatSubtitleTime(total, model.kind)],
+    [t("words"), fmtNum(words)],
+  ]));
+  exportTableButtons(name, headers, records);
+}
+function renderNotebook(name, model){
+  const nb = parseNotebook(model.notebook);
+  $("#statRow").innerHTML =
+    statCard(fmtNum(nb.cells.length), t("cells")) +
+    statCard(fmtNum(nb.codeCells), t("codeCells")) +
+    statCard(fmtNum(nb.markdownCells), t("markdownCells")) +
+    statCard(nb.language || "—", t("language"));
+  const body = $("#resultBody"); body.innerHTML = "";
+  if (nb.headings.length) body.appendChild(outlinePanel(nb.headings));
+  const headers = ["#", t("cellType"), t("cellSource"), t("outputs")];
+  const records = nb.cells.map((c, i) => ({
+    "#": i + 1, [headers[1]]: c.type,
+    [headers[2]]: c.source.replace(/\s+/g, " ").slice(0, 160),
+    [headers[3]]: c.type === "code" ? c.outputs : "",
+  }));
+  body.appendChild(makeTablePanel(t("cells"), headers, records, {
+    search: true,
+    edit: {
+      key: "notebook-table",
+      cellEditable: (record, header, row, col) => col === 1 || col === 2,
+      cellEditValue: (record, header, row, col) =>
+        col === 2 ? cellSource(model.notebook.cells[row]) : record[header],
+      onCell: (record, header, value, row, col) => {
+        if (col === 1 && !["code", "markdown", "raw"].includes(value.trim().toLowerCase())){
+          toast(t("invalidValue")); return false;
+        }
+        return commitEdit(m => {
+          const cell = m.notebook.cells[row];
+          if (col === 1){
+            cell.cell_type = value.trim().toLowerCase();
+            if (cell.cell_type === "code"){ cell.outputs ??= []; cell.execution_count ??= null; }
+            else { delete cell.outputs; delete cell.execution_count; }
+          } else cell.source = value;
+        });
+      },
+      onAddRow: () => commitEdit(m => {
+        m.notebook.cells.push({cell_type: "markdown", metadata: {}, source: ""});
+      }),
+      onDeleteRow: (record, row) => commitEdit(m => { m.notebook.cells.splice(row, 1); }),
+    },
+  }));
+  body.appendChild(summaryPanel([
+    [t("cells"), fmtNum(nb.cells.length)], [t("codeCells"), fmtNum(nb.codeCells)],
+    [t("markdownCells"), fmtNum(nb.markdownCells)],
+    ...(nb.kernel ? [[t("kernel"), nb.kernel]] : []),
+    ...(nb.nbformat ? [["nbformat", nb.nbformat]] : []),
+  ]));
+  const bar = $("#exportBar"); bar.innerHTML = "";
+  bar.append(exportBtn(t("exportMd"), () => {
+    const md = nb.cells.map(c => c.type === "markdown" ? c.source
+      : "```" + (nb.language || "") + "\n" + c.source + "\n```").join("\n\n");
+    download(baseName(name) + ".md", md, "text/markdown");
+  }));
+}
+function renderHAR(name, model){
+  const har = parseHAR(model.har);
+  $("#statRow").innerHTML =
+    statCard(fmtNum(har.entries.length), t("requests")) +
+    statCard(fmtNum(har.errors), t("errors")) +
+    statCard(formatBytes(har.totalSize), t("totalSize")) +
+    statCard(fmtNum(har.totalTime) + " ms", t("totalTime"));
+  const body = $("#resultBody"); body.innerHTML = "";
+  const headers = [t("method"), t("url"), t("statusCode"), t("timeMs"), t("sizeBytes"), t("contentType")];
+  const records = har.entries.map(e => ({
+    [headers[0]]: e.method, [headers[1]]: e.url, [headers[2]]: e.status,
+    [headers[3]]: e.time, [headers[4]]: e.size, [headers[5]]: e.type,
+  }));
+  body.appendChild(makeTablePanel(t("requests"), headers, records, {
+    search: true,
+    rowClass: (r) => +r[headers[2]] >= 400 ? "row-error" : "",
+    edit: {
+      key: "har-table",
+      cellEditable: (record, header, row, col) => col <= 2,
+      onCell: (record, header, value, row, col) => commitEdit(m => {
+        const entry = m.har.log.entries[row];
+        if (col === 0) entry.request.method = value.toUpperCase();
+        else if (col === 1) entry.request.url = value;
+        else entry.response.status = parseInt(value, 10) || 0;
+      }),
+      onDeleteRow: (record, row) => commitEdit(m => { m.har.log.entries.splice(row, 1); }),
+    },
+  }));
+  const byStatus = {};
+  for (const e of har.entries){
+    const bucket = e.status ? Math.floor(+e.status / 100) + "xx" : "—";
+    byStatus[bucket] = (byStatus[bucket] || 0) + 1;
+  }
+  const statusKeys = Object.keys(byStatus).sort();
+  if (statusKeys.length)
+    body.appendChild(chartPanel(t("statusChart"), statusKeys, statusKeys.map(k => byStatus[k])));
+  body.appendChild(summaryPanel([
+    [t("requests"), fmtNum(har.entries.length)], [t("errors"), fmtNum(har.errors)],
+    [t("totalSize"), formatBytes(har.totalSize)], [t("totalTime"), fmtNum(har.totalTime) + " ms"],
+    ...(har.creator ? [[t("creator"), har.creator]] : []),
+  ]));
+  exportTableButtons(name, headers, records);
+}
+function mapPanel(title, shapes){
+  const points = shapes.flatMap(s => s.points);
+  const panel = makePanel("diagram", title, `<div class="map-wrap"></div>`);
+  const host = panel.querySelector(".map-wrap");
+  if (!points.length){
+    host.innerHTML = `<p class="map-empty">${esc(t("noCoordinates"))}</p>`;
+    return panel;
+  }
+  const lons = points.map(p => p[0]), lats = points.map(p => p[1]);
+  let minLon = Math.min(...lons), maxLon = Math.max(...lons);
+  let minLat = Math.min(...lats), maxLat = Math.max(...lats);
+  if (maxLon - minLon < 0.001){ minLon -= 0.005; maxLon += 0.005; }
+  if (maxLat - minLat < 0.001){ minLat -= 0.005; maxLat += 0.005; }
+  const W = 820, H = 420, pad = 36;
+  const x = (lon) => pad + ((lon - minLon) / (maxLon - minLon)) * (W - pad * 2);
+  const y = (lat) => H - pad - ((lat - minLat) / (maxLat - minLat)) * (H - pad * 2);
+  const grid = [0.25, 0.5, 0.75].map(f =>
+    `<line x1="${pad + f * (W - pad * 2)}" y1="${pad}" x2="${pad + f * (W - pad * 2)}" y2="${H - pad}"/>` +
+    `<line x1="${pad}" y1="${pad + f * (H - pad * 2)}" x2="${W - pad}" y2="${pad + f * (H - pad * 2)}"/>`).join("");
+  const drawn = shapes.map(shape => {
+    if (shape.kind === "point"){
+      const [lon, lat] = shape.points[0];
+      return `<circle class="map-point" cx="${x(lon).toFixed(1)}" cy="${y(lat).toFixed(1)}" r="6"/>`;
+    }
+    const step = Math.max(1, Math.floor(shape.points.length / 600));
+    const pts = shape.points.filter((_, i) => i % step === 0 || i === shape.points.length - 1)
+      .map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ");
+    return `<polyline class="map-line" points="${pts}"/>`;
+  }).join("");
+  host.innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}" dir="ltr">
+       <g class="map-grid">${grid}</g>${drawn}
+       <text class="map-label" x="${pad}" y="${H - 10}">${minLon.toFixed(4)}, ${minLat.toFixed(4)}</text>
+       <text class="map-label" x="${W - pad}" y="22" text-anchor="end">${maxLon.toFixed(4)}, ${maxLat.toFixed(4)}</text>
+     </svg>`;
+  return panel;
+}
+const bboxText = (bbox) => bbox ? bbox.map(v => Math.round(v * 10000) / 10000).join(", ") : "—";
+function renderGeoJSON(name, model){
+  const geo = parseGeoJSON(model.geo);
+  $("#statRow").innerHTML =
+    statCard(fmtNum(geo.features.length), t("features")) +
+    statCard(fmtNum(geo.coordCount), t("coordinates")) +
+    statCard(fmtNum(Object.keys(geo.types).length), t("geometryTypes"));
+  const body = $("#resultBody"); body.innerHTML = "";
+  body.appendChild(mapPanel(t("mapPreview"), geo.shapes));
+  const headers = [t("colName"), t("geometry"), t("longitude"), t("latitude"), t("coordinates")];
+  const records = geo.features.map(f => ({
+    [headers[0]]: f.name, [headers[1]]: f.type,
+    [headers[2]]: f.lon === "" ? "" : Math.round(f.lon * 100000) / 100000,
+    [headers[3]]: f.lat === "" ? "" : Math.round(f.lat * 100000) / 100000,
+    [headers[4]]: f.points,
+  }));
+  body.appendChild(makeTablePanel(t("features"), headers, records, {
+    search: true,
+    edit: {
+      key: "geojson-table",
+      cellEditable: (record, header, row, col) =>
+        col === 0 || ((col === 2 || col === 3) && geo.features[row].type === "Point"),
+      onCell: (record, header, value, row, col) => {
+        if ((col === 2 || col === 3) && isNaN(parseFloat(value))){
+          toast(t("invalidValue")); return false;
+        }
+        return commitEdit(m => {
+          const feature = geoFeatures(m.geo)[row];
+          if (!feature) return;
+          if (col === 0){
+            feature.properties = feature.properties || {};
+            feature.properties.name = value;
+          } else if (feature.geometry?.type === "Point"){
+            feature.geometry.coordinates[col === 2 ? 0 : 1] = parseFloat(value);
+          }
+        });
+      },
+      onDeleteRow: (record, row) => commitEdit(m => {
+        if (Array.isArray(m.geo.features)) m.geo.features.splice(row, 1);
+      }),
+    },
+  }));
+  body.appendChild(summaryPanel([
+    [t("features"), fmtNum(geo.features.length)],
+    [t("geometryTypes"), Object.entries(geo.types).map(([k, v]) => `${k}: ${v}`).join(" · ")],
+    [t("bbox"), bboxText(geo.bbox)],
+  ]));
+  exportTableButtons(name, headers, records);
+}
+function renderGPX(name, model){
+  const path = model.trackPoints.length ? model.trackPoints : model.routePoints;
+  $("#statRow").innerHTML =
+    statCard(fmtNum(model.waypoints.length), t("waypoints")) +
+    statCard(fmtNum(path.length), t("trackPoints")) +
+    statCard(fmtNum(Math.round(model.distanceKm * 100) / 100) + " km", t("distance")) +
+    statCard(model.maxEle == null ? "—" : fmtNum(model.maxEle) + " m", t("maxElevation"));
+  const body = $("#resultBody"); body.innerHTML = "";
+  const shapes = [];
+  if (path.length > 1) shapes.push({kind: "line", points: path.map(p => [p.lon, p.lat])});
+  for (const p of model.waypoints) shapes.push({kind: "point", points: [[p.lon, p.lat]]});
+  body.appendChild(mapPanel(t("mapPreview"), shapes));
+  const useWaypoints = model.waypoints.length > 0;
+  const rows = useWaypoints ? model.waypoints : path;
+  const headers = [t("colName"), t("latitude"), t("longitude"), t("elevation"), t("time")];
+  const fields = ["name", "lat", "lon", "ele", "time"];
+  const records = rows.map(p => Object.fromEntries(headers.map((h, i) => [h, p[fields[i]] ?? ""])));
+  const edit = rowsEdit("gpx-table",
+    m => useWaypoints ? m.waypoints : (m.trackPoints.length ? m.trackPoints : m.routePoints),
+    fields,
+    useWaypoints ? () => ({name: "", lat: 0, lon: 0, ele: "", time: "", desc: ""}) : null);
+  const baseOnCell = edit.onCell;
+  edit.onCell = (record, header, value, row, col) => {
+    if ((col === 1 || col === 2 || col === 3) && value !== "" && isNaN(parseFloat(value))){
+      toast(t("invalidValue")); return false;
+    }
+    return commitEdit(m => {
+      const list = useWaypoints ? m.waypoints : (m.trackPoints.length ? m.trackPoints : m.routePoints);
+      const field = fields[col];
+      list[row][field] = (col === 1 || col === 2 || col === 3) && value !== ""
+        ? parseFloat(value) : value;
+      const fresh = {waypoints: m.waypoints, trackPoints: m.trackPoints, routePoints: m.routePoints};
+      const p = fresh.trackPoints.length ? fresh.trackPoints : fresh.routePoints;
+      let d = 0;
+      for (let k = 1; k < p.length; k++) d += haversineKm(p[k - 1], p[k]);
+      m.distanceKm = d;
+    });
+  };
+  body.appendChild(makeTablePanel(useWaypoints ? t("waypoints") : t("trackPoints"),
+    headers, records, {search: true, edit}));
+  body.appendChild(summaryPanel([
+    ...(model.name ? [[t("colName"), model.name]] : []),
+    [t("waypoints"), fmtNum(model.waypoints.length)],
+    [t("trackPoints"), fmtNum(path.length)],
+    [t("distance"), fmtNum(Math.round(model.distanceKm * 100) / 100) + " km"],
+    [t("bbox"), bboxText(model.bbox)],
+  ]));
+  exportTableButtons(name, headers, records);
+}
+function renderZIP(name, model){
+  const entries = model.entries;
+  const files = entries.filter(e => !e.dir);
+  const totalSize = files.reduce((sum, e) => sum + e.size, 0);
+  const totalCompressed = files.reduce((sum, e) => sum + e.compressed, 0);
+  $("#statRow").innerHTML =
+    statCard(fmtNum(files.length), t("files")) +
+    statCard(fmtNum(entries.length - files.length), t("folders")) +
+    statCard(formatBytes(totalSize), t("totalSize")) +
+    statCard(totalSize ? Math.round((1 - totalCompressed / totalSize) * 100) + "%" : "—", t("savedSpace"));
+  const body = $("#resultBody"); body.innerHTML = "";
+  body.insertAdjacentHTML("beforeend", `<div class="notice">${esc(t("archiveNote"))}</div>`);
+  const headers = [t("filePath"), t("sizeBytes"), t("compressed"), t("modified")];
+  const records = entries.map(e => ({
+    [headers[0]]: e.name,
+    [headers[1]]: e.dir ? "" : e.size,
+    [headers[2]]: e.dir ? "" : e.compressed,
+    [headers[3]]: e.modified,
+  }));
+  body.appendChild(makeTablePanel(t("archiveContents"), headers, records, {search: true}));
+  const byExt = {};
+  for (const f of files){
+    const ext = (f.name.split(".").pop() || "").toLowerCase() || "—";
+    byExt[ext] = (byExt[ext] || 0) + f.size;
+  }
+  const topExt = Object.entries(byExt).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  if (topExt.length)
+    body.appendChild(chartPanel(t("sizeByType"), topExt.map(([k]) => "." + k), topExt.map(([, v]) => v)));
+  body.appendChild(summaryPanel([
+    [t("files"), fmtNum(files.length)],
+    [t("totalSize"), formatBytes(totalSize)],
+    [t("compressed"), formatBytes(totalCompressed)],
+  ]));
+  exportTableButtons(name, headers, records);
+}
+function renderDOCX(name, model){
+  const doc = model.doc;
+  $("#statRow").innerHTML =
+    statCard(fmtNum(doc.headings.length), t("headings")) +
+    statCard(fmtNum(doc.paragraphs.length), t("paragraphs")) +
+    statCard(fmtNum(doc.tables.length), t("tables")) +
+    statCard(fmtNum(doc.words), t("words"));
+  const body = $("#resultBody"); body.innerHTML = "";
+  body.insertAdjacentHTML("beforeend", `<div class="notice">${esc(t("docxNote"))}</div>`);
+  if (doc.headings.length) body.appendChild(outlinePanel(doc.headings));
+  if (doc.tables.length) body.appendChild(tablesPanel(doc.tables));
+  body.appendChild(makePanel("summary", t("pageText"),
+    `<pre class="raw" dir="auto">${esc(doc.text.slice(0, 20000))}</pre>`));
+  body.appendChild(summaryPanel([
+    ...(doc.title ? [[t("preview"), doc.title]] : []),
+    ...(doc.creator ? [[t("creator"), doc.creator]] : []),
+    [t("headings"), fmtNum(doc.headings.length)],
+    [t("paragraphs"), fmtNum(doc.paragraphs.length)],
+    [t("tables"), fmtNum(doc.tables.length)],
+    [t("words"), fmtNum(doc.words)],
+  ]));
+  const bar = $("#exportBar"); bar.innerHTML = "";
+  bar.append(exportBtn(t("exportMd"), () => {
+    const lines = [`# ${doc.title || baseName(name)}`, ""];
+    for (const h of doc.headings) lines.push(`${"#".repeat(Math.min(h.level + 1, 6))} ${h.text}`);
+    doc.tables.forEach((tb, i) => lines.push("", `## ${t("table")} ${i + 1}`, "", tableToMd(tb.headers, tb.records)));
+    lines.push("", "---", "", doc.text);
+    download(baseName(name) + ".md", lines.join("\n"), "text/markdown");
+  }));
+}
+function imageSummaryMd(info, name){
+  const lines = [`# ${baseName(name)}`, "", `- Format: ${info.format}`];
+  if (info.width && info.height) lines.push(`- Dimensions: ${info.width} × ${info.height}`);
+  if (info.detail) lines.push(`- Detail: ${info.detail}`);
+  if (info.frames) lines.push(`- Frames: ${info.frames}`);
+  if (info.title) lines.push(`- Title: ${info.title}`);
+  if (info.viewBox) lines.push(`- viewBox: ${info.viewBox}`);
+  return lines.join("\n") + "\n";
+}
+function renderImage(name, model){
+  const info = model.info;
+  const ratio = info.width && info.height
+    ? Math.round((info.width / info.height) * 100) / 100 : null;
+  $("#statRow").innerHTML =
+    statCard(info.format, t("formatLabel")) +
+    statCard(info.width ? fmtNum(info.width) + " px" : "—", t("width")) +
+    statCard(info.height ? fmtNum(info.height) + " px" : "—", t("height")) +
+    statCard(ratio ? String(ratio) : "—", t("aspectRatio"));
+  const body = $("#resultBody"); body.innerHTML = "";
+  body.insertAdjacentHTML("beforeend", `<div class="notice">${esc(t("imageNote"))}</div>`);
+  const previewPanel = makePanel("diagram", t("imagePreview"),
+    `<div class="panel-body image-stage"></div>`);
+  const stage = previewPanel.querySelector(".image-stage");
+  if (state.current?.previewUrl){
+    const img = document.createElement("img");
+    img.className = "image-preview";
+    img.alt = name;
+    img.src = state.current.previewUrl;
+    stage.appendChild(img);
+    if (info.format !== "SVG"){
+      img.addEventListener("load", () => {
+        try{
+          const canvas = document.createElement("canvas");
+          const scale = Math.min(1, 80 / Math.max(img.naturalWidth, 1));
+          canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+          canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+          const ctx = canvas.getContext("2d", {willReadFrequently: true});
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          const buckets = new Map();
+          for (let k = 0; k < data.length; k += 16){
+            if (data[k + 3] < 128) continue;
+            const key = [data[k] >> 5, data[k + 1] >> 5, data[k + 2] >> 5].join(",");
+            const bucket = buckets.get(key) || {r: 0, g: 0, b: 0, n: 0};
+            bucket.r += data[k]; bucket.g += data[k + 1]; bucket.b += data[k + 2]; bucket.n++;
+            buckets.set(key, bucket);
+          }
+          const top = [...buckets.values()].sort((a, b) => b.n - a.n).slice(0, 6);
+          if (top.length && stage.isConnected){
+            const palette = document.createElement("div");
+            palette.className = "palette";
+            palette.innerHTML = `<span class="palette-label mono">${esc(t("palette"))}</span>` +
+              top.map(b => {
+                const hex = "#" + [b.r, b.g, b.b]
+                  .map(v => Math.round(v / b.n).toString(16).padStart(2, "0")).join("");
+                return `<span class="swatch" title="${hex}"><i style="background:${hex}"></i>${hex}</span>`;
+              }).join("");
+            stage.appendChild(palette);
+          }
+        }catch{}
+      });
+    }
+  }
+  body.appendChild(previewPanel);
+  const rows = [
+    [t("formatLabel"), info.format],
+    [t("dimensions"), info.width && info.height ? `${info.width} × ${info.height}` : "—"],
+    ...(ratio ? [[t("aspectRatio"), String(ratio)]] : []),
+    ...(info.detail ? [[t("colorInfo"), info.detail]] : []),
+    ...(info.frames ? [[t("frames"), fmtNum(info.frames)]] : []),
+    ...(info.title ? [[t("preview"), info.title]] : []),
+    ...(info.viewBox ? [["viewBox", info.viewBox]] : []),
+    ...Object.entries(info.textChunks || {}).map(([k, v]) => [k, v]),
+  ];
+  const headers = [t("key"), t("value")];
+  const records = rows.map(([k, v]) => ({[headers[0]]: k, [headers[1]]: v}));
+  body.appendChild(makeTablePanel(t("metadata"), headers, records, {output: "table"}));
+  body.appendChild(summaryPanel(rows));
+  exportTableButtons(name, headers, records);
+}
+
 /* ================= flow ================= */
 function renderResult(current, pushRecent = true, opts = {}){
   state.current = current;
@@ -2989,6 +4790,28 @@ function renderResult(current, pushRecent = true, opts = {}){
       renderLog(name, model);
     } else if (format === "ini"){
       renderINI(name, model);
+    } else if (format === "toml"){
+      renderTOML(name, model);
+    } else if (format === "ics"){
+      renderICS(name, model);
+    } else if (format === "vcf"){
+      renderVCF(name, model);
+    } else if (format === "subtitle"){
+      renderSubtitles(name, model);
+    } else if (format === "ipynb"){
+      renderNotebook(name, model);
+    } else if (format === "har"){
+      renderHAR(name, model);
+    } else if (format === "geojson"){
+      renderGeoJSON(name, model);
+    } else if (format === "gpx"){
+      renderGPX(name, model);
+    } else if (format === "zip"){
+      renderZIP(name, model);
+    } else if (format === "docx"){
+      renderDOCX(name, model);
+    } else if (format === "image"){
+      renderImage(name, model);
     } else if (format === "pdf"){
       if (!model.analysis) throw new Error("pdf not extracted");
       renderPDF(name, model);
@@ -3019,7 +4842,17 @@ function renderResult(current, pushRecent = true, opts = {}){
 function convertText(name, text){
   if (!text.trim()){ toast(t("emptyFile")); return; }
   const format = state.from !== "auto" ? state.from : detectFormat(name, text);
-  if (format === "pdf" || format === "xlsx"){
+  if (format === "image"){
+    // pasted or sampled SVG text: preview from a blob, metadata from the markup
+    try{
+      const info = parseSvgInfo(text);
+      const previewUrl = URL.createObjectURL(new Blob([text], {type:"image/svg+xml"}));
+      renderResult({name, text, size:new Blob([text]).size, format, imageInfo:info,
+                    previewUrl, readOnly:true});
+    }catch(e){ toast(t("parseError")); }
+    return;
+  }
+  if (format === "pdf" || format === "xlsx" || format === "zip" || format === "docx"){
     // binary formats need the original file, not pasted text
     toast(t("parseError"));
     renderResult({name, text, size:new Blob([text]).size, format:"text"});
@@ -3107,6 +4940,27 @@ async function handleXlsx(file){
     renderResult({name:file.name, text:"", size:file.size, format:"xlsx", table});
   }catch(e){ toast(t("parseError")); }
 }
+async function handleBinary(name, arrayBuffer, size, forced){
+  const bytes = new Uint8Array(arrayBuffer);
+  const detected = sniffBinaryFormat(bytes, name);
+  const format = forced && forced !== "auto" ? forced : detected;
+  try{
+    if (format === "zip"){
+      renderResult({name, text:"", size, format, zipEntries:parseZipEntries(bytes), readOnly:true});
+    } else if (format === "docx"){
+      const doc = await parseDocx(bytes);
+      renderResult({name, text:doc.text, size, format, docx:doc, readOnly:true});
+    } else if (format === "image"){
+      const info = parseImageHeader(bytes, name);
+      const mime = {PNG:"image/png", JPEG:"image/jpeg", GIF:"image/gif",
+                    WebP:"image/webp", SVG:"image/svg+xml"}[info.format] || "application/octet-stream";
+      const previewUrl = URL.createObjectURL(new Blob([bytes], {type:mime}));
+      renderResult({name, text:"", size, format, imageInfo:info, previewUrl, readOnly:true});
+    } else {
+      toast(t("parseError"));
+    }
+  }catch(e){ toast(t("parseError")); }
+}
 async function handleFile(file){
   if (!file) return;
   const ext = (file.name.split(".").pop()||"").toLowerCase();
@@ -3115,6 +4969,21 @@ async function handleFile(file){
     return handlePdf(file.name, await file.arrayBuffer(), file.size);
   if (forced === "xlsx" || (forced === "auto" && ["xlsx","xls"].includes(ext)))
     return handleXlsx(file);
+  const binaryExts = ["zip","docx","png","jpg","jpeg","gif","webp"];
+  if (["zip","docx","image"].includes(forced) ||
+      (forced === "auto" && binaryExts.includes(ext))){
+    const buf = await file.arrayBuffer();
+    return handleBinary(file.name, buf, file.size, forced === "auto" ? null : forced);
+  }
+  if (forced === "auto"){
+    // mislabelled binary files are still caught by their magic bytes
+    const buf = await file.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    if (sniffBinaryFormat(bytes, file.name))
+      return handleBinary(file.name, buf, file.size, null);
+    convertText(file.name, new TextDecoder().decode(bytes));
+    return;
+  }
   const text = await file.text();
   convertText(file.name, text);
 }
@@ -3126,7 +4995,10 @@ function renderSamples(){
     b.className = "sample-chip"; b.type = "button";
     b.innerHTML = `<span class="mono">${s.tag}</span> ${esc(t(s.nameKey))}`;
     b.addEventListener("click", async ()=>{
-      if (s.file){
+      if (s.binary){
+        const bytes = s.binary();
+        handleBinary(s.filename, bytes.buffer, bytes.byteLength, null);
+      } else if (s.file){
         try{
           const res = await fetch(s.file);
           if (!res.ok) throw new Error(res.status);
@@ -3226,7 +5098,7 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
     $("#dropzone").classList.remove("dragging");
     handleFile(e.dataTransfer.files[0]);
   });
-  // deep-link sample for demos/screenshots: ?sample=sales|shop|api|catalog|config|notes|page|log|settings|pdf &lang=ar &theme=dark &from=xml&to=table
+  // deep-link sample for demos/screenshots: ?sample=sales|shop|api|catalog|config|notes|page|log|settings|toml|calendar|contacts|subtitles|notebook|har|geojson|gpx|archive|document|image|pdf &lang=ar &theme=dark &from=xml&to=table
   const params = new URLSearchParams(location.search);
   if (params.get("lang") === "ar" && lang !== "ar"){ lang = "ar"; }
   if (params.get("theme")) document.documentElement.dataset.theme = params.get("theme");
@@ -3235,7 +5107,10 @@ if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded
   if (params.get("lang") || params.get("from") || params.get("to")) applyI18n();
   const sample = SAMPLES.find(s=>s.id === params.get("sample"));
   if (sample){
-    if (sample.file){
+    if (sample.binary){
+      const bytes = sample.binary();
+      handleBinary(sample.filename, bytes.buffer, bytes.byteLength, null);
+    } else if (sample.file){
       fetch(sample.file).then(r=>r.arrayBuffer())
         .then(buf=>handlePdf(sample.filename, buf, buf.byteLength))
         .catch(()=>toast(t("pdfError")));
